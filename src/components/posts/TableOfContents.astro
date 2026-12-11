@@ -6,18 +6,18 @@ interface Props {
 
 const { items } = Astro.props
 ---
-<nav class="mb-10 p-5 border border-zinc-800 bg-zinc-900/40" aria-label="Table of Contents">
-  <p class="text-xs font-mono uppercase tracking-widest text-lime-400 mb-4">
-    On This Page
+<nav class="mt-6 border-t border-zinc-800 pt-4" aria-labelledby="post-outline-label">
+  <p id="post-outline-label" class="mb-3 font-mono text-xs uppercase tracking-widest text-lime-400">
+    On this page
   </p>
-  <ul class="space-y-2 text-sm">
+  <ul class="space-y-1">
     {items.map((item) => {
       const indent =
-        (item.depth === 3 || item.tag === 'h3') ? 'ml-4' :
-        (item.depth === 4 || item.tag === 'h4') ? 'ml-8' : ''
+        (item.depth === 3 || item.tag === 'h3') ? 'pl-4' :
+        (item.depth === 4 || item.tag === 'h4') ? 'pl-8' : ''
       return (
-        <li class={`${indent} list-disc list-inside text-zinc-400`}>
-          <a href={`#${item.id}`} class=" hover:text-lime-400 transition-colors no-underline hover:underline text-xs font-heading">
+        <li class={indent}>
+          <a href={`#${item.id}`} class="inline-flex min-h-8 items-center font-heading text-xs text-zinc-300 underline decoration-zinc-400 underline-offset-2 hover:text-lime-400">
             {item.text}
           </a>
         </li>

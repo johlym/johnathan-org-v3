@@ -5,16 +5,19 @@ import Layout from '../../layouts/Layout.astro'
 import BlogArchive from '../../components/blog/BlogArchive.astro'
 import FeaturedImage from '../../components/posts/FeaturedImage.astro'
 import RichText from '../../components/RichText.astro'
-import PostCard from '../../components/PostCard.astro'
+import BlogRow from '../../components/blog/BlogRow.astro'
+import TableOfContents from '../../components/posts/TableOfContents.astro'
 import {
   getCategory,
   getPaginatedPostsByCategory,
   getPost,
+  getPosts,
   getRelatedPosts,
   wordCountFromBody,
   type EmDashPost,
 } from '../../lib/content'
-import { formatPostDate, readingMinutes } from '../../lib/format'
+import { splitHeadings } from '../../lib/headings'
+import { formatBlogCode, formatPostDate, readingMinutes } from '../../lib/format'
 import { tagContentEntry } from '../../lib/route-cache'
 import type { TaxonomyTerm } from 'emdash'
 
@@ -84,9 +87,19 @@ const publishedAt = post
 const edit = post?.edit
 
 let related: EmDashPost[] = []
+let blogNumber: number | undefined
 if (mode === 'post' && post) {
-  related = await getRelatedPosts(primaryCategorySlug, post.id, 3)
+  const [relatedPosts, numbered] = await Promise.all([
+    getRelatedPosts(primaryCategorySlug, post.id, 3),
+    getPosts().catch(() => [] as EmDashPost[]),
+  ])
+  const numbers = new Map(numbered.map((item) => [item.id, item.blogNumber]))
+  blogNumber = numbers.get(post.id)
+  related = relatedPosts.map((item) => ({ ...item, blogNumber: numbers.get(item.id) }))
 }
+
+const outline = post?.showTableOfContents ? splitHeadings(body).headings : []
+const blogCode = blogNumber ? formatBlogCode(blogNumber) : undefined
 
 const pageTitle =
   mode === 'category' && category ? `${category.label} — Blog` : title
@@ -118,87 +131,91 @@ const pageDescription =
     )}
 
     <article class="bg-zinc-950 py-16 md:py-24" {...edit}>
-      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <header class="mb-12 pb-10 border-b border-zinc-900">
-          <a
-            href="/blog"
-            class="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-lime-400 transition-colors mb-8 group no-underline"
+      <div class="site-wrap">
+        <a
+          href="/blog"
+          class="group mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-zinc-400 no-underline hover:text-lime-400"
+        >
+          <svg
+            class="size-4 motion-safe:transition-transform motion-safe:group-hover:-translate-x-1"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
           >
-            <svg
-              class="w-4 h-4 transition-transform motion-safe:group-hover:-translate-x-1"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-            </svg>
-            <span>Back to all posts</span>
-          </a>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          <span>Back to all posts</span>
+        </a>
 
-          <div class="flex flex-wrap items-center gap-4 text-xs font-mono text-zinc-400 mb-6">
-            {publishedAt && (
-              <time datetime={publishedAt.toISOString()}>
-                {formatPostDate(publishedAt)}
-              </time>
-            )}
-            {primaryCategory && (
-              <>
-                <span class="size-1 bg-zinc-500" aria-hidden="true"></span>
-                <a
-                  href={`/blog/${encodeURIComponent(primaryCategory.slug)}`}
-                  class="text-lime-400 hover:text-lime-300 no-underline"
-                >
-                  {primaryCategory.label}
-                </a>
-              </>
-            )}
-            <span class="size-1 bg-zinc-500" aria-hidden="true"></span>
-            <span>{minutes} min read</span>
-            <span class="size-1 bg-zinc-500" aria-hidden="true"></span>
-            <span>{wordCount} words</span>
-          </div>
-
-          <h1
-            class="font-heading text-3xl md:text-5xl font-bold text-white leading-tight mb-6 text-pretty"
-            {...edit?.title}
-          >
-            {title}
-          </h1>
-
-          {excerpt && (
-            <p class="text-lg text-zinc-400 font-light leading-relaxed" {...edit?.excerpt}>
-              {excerpt}
-            </p>
-          )}
-        </header>
-
-        <div class="min-w-0" {...edit?.body}>
-          {featuredImageUrl && (
-            <div class="mb-10" {...edit?.featured_image}>
-              <FeaturedImage src={featuredImageUrl} alt={featuredImageAlt} />
+        <div class="grid lg:grid-cols-12 lg:gap-12">
+          <aside class="order-2 mt-10 lg:order-none lg:col-span-4 lg:col-start-1 lg:row-start-1 lg:mt-0">
+            <div class="border border-zinc-800 p-5 lg:sticky lg:top-24 lg:self-start">
+              {blogCode && <p class="font-mono text-xs text-lime-400">{blogCode}</p>}
+              <dl class="mt-4 space-y-4 font-mono text-xs text-zinc-400">
+                {publishedAt && (
+                  <div>
+                    <dt class="text-zinc-400">Published</dt>
+                    <dd class="mt-1 text-zinc-200">
+                      <time datetime={publishedAt.toISOString()}>{formatPostDate(publishedAt)}</time>
+                    </dd>
+                  </div>
+                )}
+                {primaryCategory && (
+                  <div>
+                    <dt class="text-zinc-400">Category</dt>
+                    <dd class="mt-1">
+                      <a
+                        href={`/blog/${encodeURIComponent(primaryCategory.slug)}`}
+                        class="inline-flex min-h-6 items-center text-lime-400 underline underline-offset-2"
+                      >
+                        {primaryCategory.label}
+                      </a>
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt class="text-zinc-400">Reading time</dt>
+                  <dd class="mt-1 text-zinc-200">{minutes} min read</dd>
+                </div>
+                <div>
+                  <dt class="text-zinc-400">Words</dt>
+                  <dd class="mt-1 text-zinc-200">{wordCount}</dd>
+                </div>
+              </dl>
+              {outline.length > 0 && (
+                <TableOfContents items={outline} />
+              )}
             </div>
-          )}
-          <RichText content={body} class="rich-text" />
+          </aside>
+
+          <div class="order-1 min-w-0 lg:order-none lg:col-span-8 lg:col-start-5 lg:row-start-1">
+            <h1
+              class="mb-6 font-heading text-3xl font-bold leading-tight text-pretty text-white md:text-5xl"
+              {...edit?.title}
+            >
+              {title}
+            </h1>
+            {excerpt && (
+              <p class="mb-8 text-lg font-light leading-relaxed text-zinc-400" {...edit?.excerpt}>
+                {excerpt}
+              </p>
+            )}
+            <div {...edit?.body}>
+              {featuredImageUrl && (
+                <div class="mb-10" {...edit?.featured_image}>
+                  <FeaturedImage src={featuredImageUrl} alt={featuredImageAlt} />
+                </div>
+              )}
+              <RichText content={body} class="rich-text" identifyHeadings={outline.length > 0} />
+            </div>
+            <p class="mt-12 border-t border-zinc-800 pt-6 text-sm text-zinc-400">
+              <a href="/about" class="text-lime-400 underline underline-offset-2">Johnathan Lyman</a>
+            </p>
+          </div>
         </div>
       </div>
     </article>
-
-    <section class="border-t border-zinc-800 bg-zinc-950 py-16">
-      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <div class="corner-ticks flex items-center gap-6 border border-zinc-800 bg-zinc-900/30 p-6">
-          <div class="flex size-16 shrink-0 items-center justify-center bg-zinc-800">
-            <span class="font-heading font-bold text-xl text-lime-400">JL</span>
-          </div>
-          <div>
-            <h3 class="font-heading font-bold text-white mb-1">Johnathan Lyman</h3>
-            <p class="text-sm text-zinc-400 leading-relaxed">
-              Software engineer, data tinkerer, and occasional weather enthusiast. Writing about technology, observations, and whatever catches my attention.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
 
     {related.length > 0 && (
       <section class="border-t border-zinc-800 bg-zinc-950 py-16 md:py-20">
@@ -212,20 +229,24 @@ const pageDescription =
               View all posts →
             </a>
           </div>
-          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {related.map((item) => (
-              <PostCard
-                post={{
-                  slug: item.slug,
-                  title: item.title,
-                  date: new Date(item.publishedAt ?? item.createdAt ?? Date.now()),
-                  excerpt: item.excerpt,
-                  category: item.category,
-                  tags: item.categories.map((c) => c.label),
-                }}
-                variant="related"
-              />
-            ))}
+          <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {related.map((item) => {
+              const date = new Date(item.publishedAt ?? item.createdAt ?? Date.now())
+              return (
+                <BlogRow
+                  heading="h3"
+                  variant="feature"
+                  code={item.blogNumber ? formatBlogCode(item.blogNumber) : undefined}
+                  href={`/blog/${item.slug}`}
+                  title={item.title}
+                  date={date}
+                  dateLabel={formatPostDate(date)}
+                  category={item.categories[0]}
+                  excerpt={item.excerpt}
+                  minutes={readingMinutes(item.body)}
+                />
+              )
+            })}
           </div>
         </div>
       </section>

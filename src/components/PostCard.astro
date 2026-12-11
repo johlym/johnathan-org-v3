@@ -10,6 +10,7 @@ interface Props {
     category?: string
     readingMinutes?: number
     tags?: string[]
+    code?: string
   }
   variant?: 'featured' | 'archive' | 'related'
 }
@@ -26,6 +27,7 @@ const href = `/blog/${post.slug}`
   >
     <div>
       <div class="flex items-center gap-4 text-xs font-mono text-zinc-400 mb-6">
+        {post.code && <span class="text-lime-400">{post.code}</span>}
         <time datetime={post.date.toISOString()}>{dateStr}</time>
         {post.category && (
           <>
@@ -61,12 +63,10 @@ const href = `/blog/${post.slug}`
     ]}
   >
     <div>
-      <time
-        datetime={post.date.toISOString()}
-        class="font-mono text-xs text-zinc-400 block mb-4"
-      >
-        {dateStr}
-      </time>
+      <p class="mb-4 flex flex-wrap items-center gap-3 font-mono text-xs text-zinc-400">
+        {post.code && <span class="text-lime-400">{post.code}</span>}
+        <time datetime={post.date.toISOString()}>{dateStr}</time>
+      </p>
       <h3 class="font-heading font-bold text-lg text-white group-hover:text-lime-400 transition-colors mb-2 leading-snug text-pretty">
         {post.title}
       </h3>

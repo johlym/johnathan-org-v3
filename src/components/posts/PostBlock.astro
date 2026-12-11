@@ -1,0 +1,46 @@
+---
+type Node = {
+  style?: string
+  textAlign?: string
+  _headingId?: string
+  children?: unknown
+}
+
+const { node, index: _index, isInline: _isInline, ...attrs } = Astro.props as {
+  node: Node
+  index?: number
+  isInline?: boolean
+}
+const id = node._headingId
+const align =
+  node.textAlign === 'center' || node.textAlign === 'right' || node.textAlign === 'justify'
+    ? `has-text-align-${node.textAlign}`
+    : undefined
+const styleIs = (style: string) => style === node.style
+---
+
+{
+  styleIs('h1') ? (
+    <h1 id={id} tabindex={id ? -1 : undefined} class={align} {...attrs}><slot /></h1>
+  ) : styleIs('h2') ? (
+    <h2 id={id} tabindex={id ? -1 : undefined} class={align} {...attrs}><slot /></h2>
+  ) : styleIs('h3') ? (
+    <h3 id={id} tabindex={id ? -1 : undefined} class={align} {...attrs}><slot /></h3>
+  ) : styleIs('h4') ? (
+    <h4 id={id} tabindex={id ? -1 : undefined} class={align} {...attrs}><slot /></h4>
+  ) : styleIs('h5') ? (
+    <h5 id={id} class={align} {...attrs}><slot /></h5>
+  ) : styleIs('h6') ? (
+    <h6 id={id} class={align} {...attrs}><slot /></h6>
+  ) : styleIs('blockquote') ? (
+    <blockquote class={align} {...attrs}><slot /></blockquote>
+  ) : (
+    <p class={align} {...attrs}><slot /></p>
+  )
+}
+
+<style>
+  .has-text-align-center { text-align: center; }
+  .has-text-align-right { text-align: right; }
+  .has-text-align-justify { text-align: justify; }
+</style>
