@@ -28,10 +28,11 @@ Infrastructure already provisioned (2026-07-30):
 | Worker | `johnathan-org-frontend` |
 | workers.dev | `https://johnathan-org-frontend.jelyman1450.workers.dev` |
 | Secret | `EMDASH_ENCRYPTION_KEY` set |
-| KV | `SESSION` auto-provisioned by Astro adapter |
+| KV | `SESSION` — Astro sessions, declared in `wrangler.jsonc` |
+| Images | `IMAGES` — on-demand transforms, declared in `wrangler.jsonc` |
 
 Bindings live in [`wrangler.jsonc`](wrangler.jsonc) at the repo root:
-`DB` → D1, `MEDIA` → R2, cron `* * * * *`, `worker_loaders` for plugins.
+`DB` → D1, `MEDIA` → R2, `SESSION` → KV, `IMAGES` → Images, cron `* * * * *`, `worker_loaders` for plugins.
 
 Optional: enable public access on the R2 bucket (or attach `media.johnathan.org`)
 and set `PUBLIC_MEDIA_URL` for the build.
@@ -97,6 +98,41 @@ pnpm emdash:migrate:check
 `emdash migrate` talks to remote D1 only. Local `pnpm dev` applies the
 same migrations to the Miniflare database on startup.
 
+## EmDash 1.7 / Astro 7 upgrade
+
+This app is moving from EmDash `1.4.0` to `1.7.1` and from Astro `6.4.8`
+to `7.5.0`. The package adds core migrations `092` through `100`.
+Production migration mode is `check`, so the Worker will not apply them
+on the first request. `092_plugin_kv_options` copies plugin KV and needs
+a quiet database while it runs. `095_plugin_storage_unique_scope` needs
+the same window if a plugin declares unique storage indexes; it stops
+without deleting data when it finds duplicate values.
+
+Do not deploy this build until D1 has a restorable backup (Time Travel or
+`wrangler d1 export`), R2 has a copy, and `EMDASH_ENCRYPTION_KEY` is
+still the key that encrypted plugin settings. A JSON content export is
+not a backup. Apply the migrations, then deploy this same build:
+
+```bash
+pnpm build
+export CLOUDFLARE_API_TOKEN=...   # token with D1 Edit
+export CLOUDFLARE_ACCOUNT_ID=...  # account that owns the D1 database
+
+pnpm emdash:migrate:status
+# Confirm account and database UUID 8656333c-aafb-4a71-9be2-c45fd43b92d9.
+# Pending: 092_plugin_kv_options, 093_menu_item_orphans,
+# 094_media_usage_file_url_reindex, 095_plugin_storage_unique_scope,
+# 096_revision_kind_and_editors, 097_room_storage, 098_user_last_login,
+# 099_editorial_comments, 100_options_prefix_index.
+pnpm emdash:migrate
+pnpm exec wrangler deploy   # same build; do not rebuild in between
+pnpm emdash:migrate:check
+```
+
+The first deploy of this build also provisions the `SESSION` KV namespace
+and the `IMAGES` binding if they are not already on the Worker. Co-editing
+stays off; no Durable Object binding is added.
+
 There are no reference fields in this content model, so the 1.4
 reference-to-relation conversion has nothing to bind. Cache hints no
 longer include an automatic `Last-Modified`; this site's Workers cache
@@ -156,7 +192,7 @@ pnpm dev
 # → http://localhost:4321/_emdash/admin
 ```
 
-First boot runs the EmDash setup wizard. Seed from `.emdash/seed.json` applies when the D1 database is empty. Edge HTML cache (`Astro.cache` / Workers Caching) is **production-only** — `Astro.cache` is undefined under `astro dev` (`src/lib/route-cache.ts`). EmDash admin needs the Vite **7.3.6** pin in `package.json` (`pnpm.overrides`); a newer Vite breaks React refresh in the admin.
+First boot runs the EmDash setup wizard. Seed from `.emdash/seed.json` applies when the D1 database is empty. Edge HTML cache (`Astro.cache` / Workers Caching) is **production-only** — `Astro.cache` is undefined under `astro dev` (`src/lib/route-cache.ts`). Astro 7 uses Vite 8, so the old Vite 7.3.6 override is gone. Production migration mode is `check`: deploy this build only after a restorable D1 backup and `pnpm emdash:migrate` against `johnathan-org-emdash`. Local `astro dev` still migrates the local D1.
 
 ## Notes
 

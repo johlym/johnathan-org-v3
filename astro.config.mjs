@@ -48,6 +48,10 @@ function limitParallelFileOps() {
 export default defineConfig({
   site: 'https://johnathan.org',
   output: 'server',
+  // Astro 7 defaults compressHTML to 'jsx', which drops spaces between
+  // inline elements. Keep the Astro 6 HTML compression so existing copy
+  // does not lose spaces between inline tags.
+  compressHTML: true,
   adapter: cloudflare({
     prerenderEnvironment: 'node',
   }),
@@ -89,17 +93,23 @@ export default defineConfig({
       // Hosted plugin registry (registry.emdashcms.com). sandbox() selects the
       // Worker Loader runner only when wrangler.jsonc binds LOADER.
       sandboxRunner: sandbox(),
+      // 1.7 adds migrations that must not run automatically: 092 copies
+      // plugin KV and asks for a conflict review, and 095 needs a
+      // maintenance window when plugin storage unique indexes exist.
+      // Production waits until `emdash migrate` is run against a backup.
+      // Local `astro dev` still applies migrations to the local D1.
+      migrations: { runtime: 'check', dev: 'auto' },
       plugins: [
         // `from` must be a Bento Author (Emails → Authors). No no-reply addresses.
         bentoEmail({ from: 'johnathan@johnathan.org' }),
       ],
     }),
   ],
-  experimental: {
-    cache: {
-      provider: workersCache({ browserMaxAge: 60 }),
-    },
-    routeRules: {
+  // Route caching and route rules stabilized in Astro 7.
+  cache: {
+    provider: workersCache({ browserMaxAge: 60 }),
+  },
+  routeRules: {
       // Homepage lists recent posts and site chrome.
       '/': {
         maxAge: PAGE_MAX_AGE,
@@ -161,6 +171,5 @@ export default defineConfig({
         maxAge: 300,
         swr: 3600,
       },
-    },
   },
 })
