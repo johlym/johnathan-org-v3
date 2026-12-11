@@ -39,6 +39,15 @@
         "database_name": "johnathan-org-previews",
         "database_id": "56934a4d-3c99-47fc-a333-b6d3fe85ab84"
       }
+    ],
+    // Shared KV for Worker Previews (johnathan-org-preview). wrangler
+    // preview reads SESSION from this block. Production stays unbound above
+    // so Wrangler can provision it.
+    "kv_namespaces": [
+      {
+        "binding": "SESSION",
+        "id": "5e48068afc3c45369fa3b27a37e9a910"
+      }
     ]
   },
   // Astro sessions. EmDash sign-in reads this KV binding. Wrangler
