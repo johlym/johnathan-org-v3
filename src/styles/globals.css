@@ -141,6 +141,17 @@
   @apply my-6 bg-zinc-900/60 border border-zinc-800 p-6 font-mono text-sm text-zinc-400;
 }
 
+/* About prose stays a reading column. The timeline and pictures use the full page width. */
+.about-prose .rich-text > p,
+.about-prose .rich-text > h2,
+.about-prose .rich-text > h3,
+.about-prose .rich-text > h4,
+.about-prose .rich-text > ul,
+.about-prose .rich-text > ol,
+.about-prose .rich-text > blockquote {
+  max-width: 42rem;
+}
+
 /* Shared page column. Padding lives here so the header, pages, and footer share one edge. */
 .site-wrap {
   width: 100%;

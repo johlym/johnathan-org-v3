@@ -45,7 +45,7 @@ try {
     <h2>Certifications</h2>
     {certifications.map((cert) => (
       <div class="p-6 bg-zinc-900/40 border border-zinc-800 hover:border-lime-400/30 transition-colors">
-        <div class="font-heading font-bold text-white">{cert.name}</div>
+        <h3 class="font-heading font-bold text-white">{cert.name}</h3>
         <div class="text-sm text-zinc-400 mt-1">{cert.issuingBody}</div>
         {cert.issued && (
           <div class="text-xs text-zinc-400 font-mono mt-2">

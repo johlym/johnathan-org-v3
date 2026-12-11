@@ -3,6 +3,7 @@ export const prerender = false
 
 import Layout from '../layouts/Layout.astro'
 import RichText from '../components/RichText.astro'
+import WorkExperienceList from '../components/WorkExperienceList.astro'
 import { getPage } from '../lib/content'
 import { tagContentEntry } from '../lib/route-cache'
 
@@ -23,6 +24,15 @@ if (!page) {
 
 tagContentEntry(Astro.cache, 'pages', page.id)
 const edit = page.edit
+const isAbout = slug === 'about'
+
+function bodyHasWorkList(body: unknown): boolean {
+  if (!Array.isArray(body)) return false
+  return body.some((block) => {
+    if (!block || typeof block !== 'object') return false
+    return (block as { _type?: string })._type === 'workExperienceList'
+  })
+}
 ---
 
 <Layout title={page.title} description={page.excerpt}>
@@ -34,8 +44,12 @@ const edit = page.edit
 
   <article class="w-full bg-zinc-950" {...edit}>
     <header class="border-b border-zinc-800 py-16 md:py-24">
-      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <p class="font-mono text-xs text-lime-400 uppercase tracking-widest mb-3">Page</p>
+      <div class:list={[isAbout ? 'site-wrap' : 'mx-auto max-w-3xl px-4 sm:px-6 lg:px-8']}>
+        {isAbout ? (
+          <p class="mb-3 font-mono text-xs uppercase tracking-widest text-lime-400">About</p>
+        ) : (
+          <p class="mb-3 font-mono text-xs uppercase tracking-widest text-lime-400">Page</p>
+        )}
         <h1 class="font-heading text-3xl md:text-5xl font-bold text-white tracking-tight text-pretty" {...edit?.title}>
           {page.title}
         </h1>
@@ -47,9 +61,10 @@ const edit = page.edit
       </div>
     </header>
 
-    <section class="py-16 md:py-20">
-      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8" {...edit?.body}>
+    <section class:list={['py-16 md:py-20', isAbout && 'about-prose']}>
+      <div class:list={[isAbout ? 'site-wrap' : 'mx-auto max-w-3xl px-4 sm:px-6 lg:px-8']} {...edit?.body}>
         <RichText content={page.body} class="rich-text" />
+        {isAbout && !bodyHasWorkList(page.body) && <WorkExperienceList />}
       </div>
     </section>
   </article>
