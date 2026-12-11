@@ -83,6 +83,10 @@ export type EmDashProject = {
   stack: string[]
   description: unknown
   excerpt?: string
+  yearStart?: number | null
+  yearEnd?: number | null
+  /** 1-based place in publication order. Oldest published project is 1. */
+  projectNumber?: number
   publishedAt?: string | null
   createdAt?: string
   updatedAt?: string
@@ -536,6 +540,12 @@ function portableTextExcerpt(value: unknown, max = 180): string | undefined {
   return `${plain.slice(0, max).replace(/\s+\S*$/, '')}…`
 }
 
+function yearField(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.trunc(value)
+  if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) return Number(value.trim())
+  return null
+}
+
 function parseStack(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value.map((item) => String(item).trim()).filter(Boolean)
@@ -568,6 +578,8 @@ function mapProjectEntry(
     stack: parseStack(data.stack),
     description: data.description,
     excerpt: portableTextExcerpt(data.description) ?? stringField(seo?.description),
+    yearStart: yearField(data.year_start),
+    yearEnd: yearField(data.year_end),
     publishedAt: (data.publishedAt as string | Date | null | undefined)
       ? String(data.publishedAt)
       : null,
@@ -588,20 +600,54 @@ function sortProjects(projects: EmDashProject[]) {
   return projects
 }
 
-export async function getProjects() {
-  const { entries, error } = await getEmDashCollection('projects', {
-    status: 'published',
-    limit: 1000,
+/** Oldest published project is 1. Ties break on the entry id. */
+function assignProjectNumbers(projects: EmDashProject[]) {
+  const ordered = [...projects].sort((a, b) => {
+    const delta = publicationTime(a) - publicationTime(b)
+    if (delta !== 0) return delta
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
   })
-  if (error) throw error
+  ordered.forEach((project, index) => {
+    project.projectNumber = index + 1
+  })
+}
 
-  return sortProjects(entries.map((entry) => mapProjectEntry(entry)))
+async function loadPublishedProjects(): Promise<EmDashProject[]> {
+  const projects: EmDashProject[] = []
+  let cursor: string | undefined
+  for (let page = 0; page < 40; page++) {
+    const result = await getEmDashCollection('projects', {
+      status: 'published',
+      limit: 100,
+      orderBy: { published_at: 'asc' },
+      ...(cursor ? { cursor } : {}),
+    })
+    if (result.error) throw result.error
+    for (const entry of result.entries) {
+      projects.push(mapProjectEntry(entry))
+    }
+    if (!result.nextCursor || result.nextCursor === cursor || result.entries.length === 0) break
+    cursor = result.nextCursor
+  }
+  assignProjectNumbers(projects)
+  return projects
+}
+
+export async function getProjects() {
+  return sortProjects(await loadPublishedProjects())
 }
 
 export async function getProject(slug: string) {
   const { entry, error, isPreview } = await getEmDashEntry('projects', slug)
   if (error || !entry) return null
-  return mapProjectEntry(entry, { isPreview })
+  const project = mapProjectEntry(entry, { isPreview })
+  try {
+    const match = (await getProjects()).find((item) => item.id === project.id)
+    if (match?.projectNumber) project.projectNumber = match.projectNumber
+  } catch {
+    // The page can still render without a sequence number.
+  }
+  return project
 }
 
 export async function getWorkExperience(ids?: string[]) {

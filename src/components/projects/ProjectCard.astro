@@ -1,6 +1,8 @@
 ---
 import { projectThumbImage } from '../../lib/image'
 import { toPublicMediaUrl, type EmDashProject } from '../../lib/content'
+import { formatProjectCode, formatProjectSpan } from '../../lib/format'
+import NoProjectImage from './NoProjectImage.astro'
 
 interface Props {
   project: EmDashProject
@@ -15,6 +17,8 @@ const coverUrl = cover
   ? toPublicMediaUrl(cover.url, Astro.locals.emdash?.getPublicMediaUrl)
   : ''
 const coverSrc = coverUrl ? projectThumbImage(coverUrl) : ''
+const code = project.projectNumber ? formatProjectCode(project.projectNumber) : undefined
+const span = formatProjectSpan(project.yearStart, project.yearEnd)
 ---
 
 <article class="group flex h-full flex-col border border-zinc-800 bg-zinc-900/20">
@@ -30,9 +34,18 @@ const coverSrc = coverUrl ? projectThumbImage(coverUrl) : ''
         loading="lazy"
       />
     </div>
-  ) : null}
+  ) : (
+    <NoProjectImage />
+  )}
 
   <div class="flex grow flex-col p-6">
+    {(code || span) && (
+      <p class="mb-3 font-mono text-xs text-zinc-400">
+        {code && <span class="text-lime-400">{code}</span>}
+        {code && span && <span>{' · '}</span>}
+        {span && <span>{span}</span>}
+      </p>
+    )}
     <Heading class="mb-3 font-heading text-lg font-bold leading-snug text-pretty">
       <a
         href={href}

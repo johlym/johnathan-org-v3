@@ -4,7 +4,9 @@ export const prerender = false
 import Layout from '../../layouts/Layout.astro'
 import RichText from '../../components/RichText.astro'
 import ProjectGallery from '../../components/projects/ProjectGallery.astro'
+import NoProjectImage from '../../components/projects/NoProjectImage.astro'
 import { getProject } from '../../lib/content'
+import { formatProjectCode, formatProjectSpan } from '../../lib/format'
 import { tagContentEntry } from '../../lib/route-cache'
 
 const slug = Astro.params.slug
@@ -20,6 +22,8 @@ if (!project) {
 tagContentEntry(Astro.cache, 'projects', project.id)
 
 const edit = project.edit
+const projectCode = project.projectNumber ? formatProjectCode(project.projectNumber) : undefined
+const yearSpan = formatProjectSpan(project.yearStart, project.yearEnd)
 
 function displayHost(url: string) {
   try {
@@ -30,7 +34,7 @@ function displayHost(url: string) {
 }
 ---
 
-<Layout title={project.title} description={project.excerpt || `${project.title} — a project by Johnathan Lyman`}>
+<Layout title={project.title || 'Untitled project'} description={project.excerpt || `${project.title || 'Untitled project'} — a project by Johnathan Lyman`}>
   {project.isPreview && (
     <div class="w-full bg-lime-400 text-zinc-950 text-center text-xs font-mono uppercase tracking-wide py-2">
       Viewing preview. This content is not published.
@@ -42,7 +46,7 @@ function displayHost(url: string) {
       <header class="mb-12 pb-10 border-b border-zinc-900">
         <a
           href="/projects"
-          class="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-lime-400 transition-colors mb-8 group no-underline"
+          class="group mb-8 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-zinc-400 no-underline hover:text-lime-400"
         >
           <svg
             class="w-4 h-4 transition-transform motion-safe:group-hover:-translate-x-1"
@@ -55,6 +59,14 @@ function displayHost(url: string) {
           </svg>
           <span>Back to all projects</span>
         </a>
+
+        {(projectCode || yearSpan) && (
+          <p class="mb-4 font-mono text-xs text-zinc-400">
+            {projectCode && <span class="text-lime-400">{projectCode}</span>}
+            {projectCode && yearSpan && <span>{' · '}</span>}
+            {yearSpan && <span>{yearSpan}</span>}
+          </p>
+        )}
 
         <h1
           class="font-heading text-3xl md:text-5xl font-bold text-white leading-tight mb-6 text-pretty"
@@ -76,12 +88,13 @@ function displayHost(url: string) {
         {project.url && (
           <a
             href={project.url}
-            class="inline-flex items-center gap-2 text-sm font-mono text-lime-400 hover:text-lime-300 no-underline"
+            class="inline-flex min-h-11 items-center gap-2 font-mono text-sm text-lime-400 underline underline-offset-2 hover:text-lime-300"
             rel="noopener noreferrer"
             target="_blank"
             {...edit?.project_url}
           >
             <span>Visit {displayHost(project.url)}</span>
+            <span class="sr-only"> (opens in a new tab)</span>
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
             </svg>
@@ -89,11 +102,13 @@ function displayHost(url: string) {
         )}
       </header>
 
-      {project.screenshot && (
-        <div class="mb-12" {...edit?.screenshot}>
-          <ProjectGallery image={project.screenshot} title={project.title} />
-        </div>
-      )}
+      <div class="mb-12" {...edit?.screenshot}>
+        {project.screenshot ? (
+          <ProjectGallery image={project.screenshot} />
+        ) : (
+          <NoProjectImage />
+        )}
+      </div>
 
       <div class="min-w-0" {...edit?.description}>
         <RichText content={project.description} class="rich-text" />

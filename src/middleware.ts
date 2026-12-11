@@ -7,7 +7,10 @@ import { ensureProjectsSchema } from './lib/ensure-projects-schema'
  * Content without a manual Content Types step.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
-  if (context.url.pathname.startsWith('/_emdash')) {
+  const path = context.url.pathname
+  const touchesProjects =
+    path.startsWith('/_emdash') || path === '/' || path.startsWith('/projects')
+  if (touchesProjects) {
     const db = context.locals.emdash?.db
     if (db) {
       try {

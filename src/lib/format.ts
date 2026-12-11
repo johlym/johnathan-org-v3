@@ -25,6 +25,28 @@ export function formatBlogCode(sequence: number): string {
   return `BLOG-${String(sequence).padStart(3, '0')}`
 }
 
+/** Same padding as post numbers: 1 → PROJ-001, 100 → PROJ-100. */
+export function formatProjectCode(sequence: number): string {
+  return `PROJ-${String(sequence).padStart(3, '0')}`
+}
+
+/**
+ * A blank end year means the project is still live.
+ * Returns nothing when neither year is set.
+ */
+export function formatProjectSpan(
+  yearStart?: number | null,
+  yearEnd?: number | null,
+): string | undefined {
+  const start = typeof yearStart === 'number' && Number.isFinite(yearStart) ? yearStart : null
+  const end = typeof yearEnd === 'number' && Number.isFinite(yearEnd) ? yearEnd : null
+  if (start == null && end == null) return undefined
+  if (start != null && end == null) return `${start} — currently live`
+  if (start == null && end != null) return String(end)
+  if (start === end) return String(start)
+  return `${start}–${end}`
+}
+
 export function formatMonthYear(date: Date) {
   return date.toLocaleDateString('en-US', {
     month: 'long',

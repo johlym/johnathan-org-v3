@@ -186,6 +186,18 @@
           "slug": "description",
           "label": "Description",
           "type": "portableText"
+        },
+        {
+          "slug": "year_start",
+          "label": "Year started",
+          "type": "integer",
+          "validation": { "min": 1900, "max": 2100 }
+        },
+        {
+          "slug": "year_end",
+          "label": "Year ended",
+          "type": "integer",
+          "validation": { "min": 1900, "max": 2100 }
         }
       ]
     }

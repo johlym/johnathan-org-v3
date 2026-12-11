@@ -1,0 +1,18 @@
+---
+/**
+ * Stand-in when a project has no screenshot.
+ * The X stops short of the label so the strokes do not cross the words.
+ */
+---
+
+<div class="relative aspect-[16/10] border border-zinc-800 bg-zinc-950 text-zinc-400">
+  <svg class="absolute inset-0 size-full" viewBox="0 0 400 250" aria-hidden="true">
+    <line x1="28" y1="22" x2="148" y2="94" stroke="currentColor" stroke-width="1.5" />
+    <line x1="252" y1="156" x2="372" y2="228" stroke="currentColor" stroke-width="1.5" />
+    <line x1="372" y1="22" x2="252" y2="94" stroke="currentColor" stroke-width="1.5" />
+    <line x1="148" y1="156" x2="28" y2="228" stroke="currentColor" stroke-width="1.5" />
+  </svg>
+  <p class="absolute inset-x-16 top-1/2 -translate-y-1/2 text-center font-mono text-xs uppercase tracking-widest text-zinc-300">
+    NO IMAGE
+  </p>
+</div>
