@@ -38,7 +38,36 @@ const PROJECTS_FIELDS: CreateFieldInput[] = [
   { slug: 'description', label: 'Description', type: 'portableText' },
 ]
 
+const PROJECT_YEAR_FIELDS: CreateFieldInput[] = [
+  {
+    slug: 'year_start',
+    label: 'Year started',
+    type: 'integer',
+    validation: { min: 1900, max: 2100 },
+  },
+  {
+    slug: 'year_end',
+    label: 'Year ended',
+    type: 'integer',
+    validation: { min: 1900, max: 2100 },
+  },
+]
+
 let ensured = false
+
+async function ensureYearFields(registry: SchemaRegistry) {
+  for (const field of PROJECT_YEAR_FIELDS) {
+    const existing = await registry.getField(PROJECTS_SLUG, field.slug)
+    if (existing) continue
+    try {
+      await registry.createField(PROJECTS_SLUG, field)
+      console.log(`[projects-schema] Added projects.${field.slug}`)
+    } catch (error) {
+      if (error instanceof SchemaError && error.code === 'FIELD_EXISTS') continue
+      throw error
+    }
+  }
+}
 
 export async function ensureProjectsSchema(db: ConstructorParameters<typeof SchemaRegistry>[0]) {
   if (ensured) return false
@@ -46,17 +75,22 @@ export async function ensureProjectsSchema(db: ConstructorParameters<typeof Sche
   const registry = new SchemaRegistry(db)
   const existing = await registry.getCollection(PROJECTS_SLUG)
   if (existing) {
+    await ensureYearFields(registry)
     ensured = true
     return false
   }
 
   try {
-    await registry.createSeedCollection(PROJECTS_COLLECTION, PROJECTS_FIELDS)
+    await registry.createSeedCollection(PROJECTS_COLLECTION, [
+      ...PROJECTS_FIELDS,
+      ...PROJECT_YEAR_FIELDS,
+    ])
     console.log('[projects-schema] Created projects collection in the live database')
     ensured = true
     return true
   } catch (error) {
     if (error instanceof SchemaError && error.code === 'COLLECTION_EXISTS') {
+      await ensureYearFields(registry)
       ensured = true
       return false
     }

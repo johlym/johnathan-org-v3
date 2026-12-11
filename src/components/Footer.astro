@@ -13,76 +13,81 @@ const { siteTitle, siteDescription = '', primaryLinks = [], socialLinks = [] } =
 const year = new Date().getFullYear()
 ---
 
-<footer class="py-20 px-6 md:px-12 bg-zinc-950 border-t border-zinc-900">
-  <div class="max-w-7xl mx-auto">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
-      <div class="md:col-span-4">
-        <a href="/" class="group inline-flex items-center gap-3 mb-4 no-underline">
-          <Logo siteTitle={siteTitle} size="sm" />
-        </a>
-        {siteDescription ? (
-          <p class="text-sm text-zinc-500 font-light max-w-xs leading-relaxed">
-            {siteDescription}
+<footer class="border-t border-zinc-800 bg-zinc-950 py-16 sm:py-20">
+  <div class="site-wrap">
+    <div class="corner-ticks border border-zinc-800 p-6 sm:p-8 lg:p-10">
+      <div class="grid grid-cols-1 gap-12 md:grid-cols-12">
+        <div class="md:col-span-4">
+          <a href="/" class="group mb-4 inline-flex items-center gap-3 no-underline">
+            <Logo siteTitle={siteTitle} size="sm" />
+          </a>
+          {siteDescription ? (
+            <p class="max-w-xs text-sm leading-relaxed text-zinc-400">
+              {siteDescription}
+            </p>
+          ) : (
+            <p class="max-w-xs text-sm leading-relaxed text-zinc-400">
+              An Internet property by Johnathan Lyman. Built to archive thoughts, logs, and technical experiments.
+            </p>
+          )}
+        </div>
+
+        <div class="md:col-span-2 md:col-start-6">
+          <p class="mb-6 font-mono text-xs uppercase tracking-wider text-zinc-200">Menu</p>
+          {primaryLinks.length > 0 ? (
+            <ul role="list" class="space-y-1">
+              {primaryLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-zinc-400 no-underline hover:text-lime-400"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+
+        <div class="md:col-span-3">
+          <p class="mb-6 font-mono text-xs uppercase tracking-wider text-zinc-200">Socials</p>
+          {socialLinks.length > 0 ? (
+            <ul role="list" class="grid grid-cols-2 gap-x-4">
+              {socialLinks.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-400 no-underline hover:text-lime-400"
+                  >
+                    {link.iconClasses && <i class={link.iconClasses} aria-hidden="true"></i>}
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+
+        <div class="md:col-span-3">
+          <p class="mb-6 font-mono text-xs uppercase tracking-wider text-zinc-200">Copyright</p>
+          <p class="text-sm leading-relaxed text-zinc-400">
+            &copy; 2014–{year} {siteTitle} — An Internet by-product by Johnathan Lyman. All rights observed.
           </p>
-        ) : (
-          <p class="text-sm text-zinc-500 font-light max-w-xs leading-relaxed">
-            An Internet property by Johnathan Lyman. Built to archive thoughts, logs, and technical experiments.
-          </p>
-        )}
-      </div>
-
-      <div class="md:col-span-2 md:col-start-6">
-        <h5 class="font-mono text-xs text-white uppercase tracking-wider mb-6">Menu</h5>
-        {primaryLinks.length > 0 ? (
-          <ul role="list" class="space-y-3">
-            {primaryLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class="text-sm text-zinc-400 hover:text-lime-400 transition-colors no-underline lowercase"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
-
-      <div class="md:col-span-3">
-        <h5 class="font-mono text-xs text-white uppercase tracking-wider mb-6">Socials</h5>
-        {socialLinks.length > 0 ? (
-          <div class="grid grid-cols-2 gap-x-4 gap-y-3">
-            {socialLinks.map((link) => (
-              <a
-                href={link.href}
-                class="text-sm text-zinc-400 hover:text-lime-400 transition-colors no-underline lowercase"
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        ) : null}
-      </div>
-
-      <div class="md:col-span-3">
-        <h5 class="font-mono text-xs text-white uppercase tracking-wider mb-6">Copyright</h5>
-        <p class="text-xs text-zinc-500 leading-relaxed">
-          &copy; 2014–{year} {siteTitle} — An Internet by-product by Johnathan Lyman. All rights observed.
-        </p>
+        </div>
       </div>
     </div>
 
-    <div class="pt-8 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-between gap-4">
-      <p class="text-xs text-zinc-600 font-mono">
-        Designed for absolute minimalism. Handcrafted with Astro &amp; modern layouts.
+    <div class="mt-8 flex flex-col items-start justify-between gap-4 border-t border-zinc-800 pt-6 sm:flex-row sm:items-center">
+      <p class="font-mono text-xs text-zinc-400">
+        Made with ❤️ and a little spite using <a href="https://astro.build" class="text-lime-400 underline decoration-lime-400 underline-offset-2 hover:text-lime-300">Astro.js</a> and <a href="https://emdashcms.com" class="text-lime-400 underline decoration-lime-400 underline-offset-2 hover:text-lime-300">EmDash</a>.
       </p>
       <button
         type="button"
         id="back-to-top"
-        class="text-xs font-mono text-zinc-500 hover:text-lime-400 transition-colors flex items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
+        class="inline-flex min-h-11 items-center bg-transparent p-0 font-mono text-xs text-zinc-400 hover:text-lime-400"
       >
-        Back to top ↑
+        Back to top
       </button>
     </div>
   </div>
@@ -90,7 +95,8 @@ const year = new Date().getFullYear()
 
 <script>
   const button = document.getElementById('back-to-top')
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   button?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: motion.matches ? 'auto' : 'smooth' })
   })
 </script>

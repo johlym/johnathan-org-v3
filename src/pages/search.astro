@@ -26,8 +26,8 @@ function hrefFor(item: (typeof results)[number]) {
 ---
 
 <Layout title={q ? `Search: ${q}` : 'Search'} description="Search posts, pages, and projects">
-  <section class="w-full bg-zinc-950 py-16 md:py-24 px-6 md:px-12 border-b border-zinc-900">
-    <div class="max-w-7xl mx-auto flex flex-col gap-8">
+  <section class="w-full border-b border-zinc-800 bg-zinc-950 py-16 md:py-24">
+    <div class="site-wrap flex flex-col gap-8">
       <div>
         <p class="font-mono text-xs text-lime-400 uppercase tracking-widest mb-3">Search</p>
         <h1 class="font-heading text-3xl md:text-5xl font-bold text-white tracking-tight">Find something</h1>
@@ -41,11 +41,11 @@ function hrefFor(item: (typeof results)[number]) {
           name="q"
           value={q}
           placeholder="Search posts, pages, and projects…"
-          class="grow min-w-0 bg-zinc-900 border border-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-lime-400/40 font-mono"
+          class="min-h-11 grow border border-zinc-500 bg-zinc-900 px-4 py-2.5 font-mono text-sm text-zinc-100 placeholder:text-zinc-400 focus:border-lime-400"
         />
         <button
           type="submit"
-          class="shrink-0 bg-zinc-900 hover:bg-lime-400 hover:text-black border border-zinc-800 text-sm font-medium px-5 py-2.5 transition-all duration-300"
+          class="inline-flex min-h-11 shrink-0 items-center border border-zinc-800 bg-zinc-900 px-5 text-sm font-medium hover:border-lime-400 hover:bg-lime-400 hover:text-zinc-950"
         >
           Search
         </button>
@@ -53,14 +53,14 @@ function hrefFor(item: (typeof results)[number]) {
     </div>
   </section>
 
-  <section class="w-full bg-zinc-950 py-12 px-6 md:px-12">
-    <div class="max-w-7xl mx-auto flex flex-col gap-8">
+  <section class="w-full bg-zinc-950 py-12">
+    <div class="site-wrap flex flex-col gap-8">
       {!q && (
-        <p class="text-zinc-500 text-sm font-mono">Enter a query to search.</p>
+        <p class="text-zinc-400 text-sm font-mono">Enter a query to search.</p>
       )}
 
       {q && results.length === 0 && (
-        <p class="text-zinc-500 text-sm font-mono">No results for “{q}”.</p>
+        <p class="text-zinc-400 text-sm font-mono">No results for “{q}”.</p>
       )}
 
       {results.length > 0 && (
@@ -71,14 +71,14 @@ function hrefFor(item: (typeof results)[number]) {
                 href={hrefFor(item)}
                 class="archive-entry group flex flex-col gap-2 p-5 bg-zinc-900/20 border border-zinc-900 hover:border-lime-400/30 hover:bg-zinc-900/40 transition-all duration-300 no-underline"
               >
-                <p class="text-zinc-600 text-[10px] font-mono uppercase tracking-wider">
+                <p class="text-zinc-400 text-[10px] font-mono uppercase tracking-wider">
                   {item.collection}
                 </p>
                 <span class="font-heading font-semibold text-white group-hover:text-lime-400 transition-colors text-pretty">
                   {item.title || item.slug || 'Untitled'}
                 </span>
                 {item.snippet && (
-                  <p class="text-zinc-500 text-sm text-pretty" set:html={item.snippet} />
+                  <p class="text-zinc-400 text-sm text-pretty" set:html={item.snippet} />
                 )}
               </a>
             </li>

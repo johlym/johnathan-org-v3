@@ -1,27 +1,79 @@
 ---
+import {
+  DEFAULT_HERO_HEADLINE,
+  DEFAULT_HERO_LEDE,
+  HERO_HEADLINE_ACCENT,
+  HERO_LEDE_ACCENT,
+} from '../../lib/hero-copy'
+
+interface Props {
+  headline: string
+  lede: string
+}
+
+const { headline, lede } = Astro.props
+const headlineParts = headline === DEFAULT_HERO_HEADLINE ? headline.split(HERO_HEADLINE_ACCENT) : null
+const ledeParts = lede === DEFAULT_HERO_LEDE ? lede.split(HERO_LEDE_ACCENT) : null
 ---
-<header class="relative py-20 md:py-32 px-6 md:px-12 overflow-hidden border-b border-zinc-900">
-  <div
-    class="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(163,230,53,0.08),rgba(255,255,255,0))]"
-    aria-hidden="true"
-  ></div>
-  <div class="max-w-7xl mx-auto relative z-10">
+
+<header class="grid-bg relative overflow-hidden border-b border-zinc-800 py-16 sm:py-24 lg:py-28" data-hero-grid>
+  <div class="hero-grid-glow" data-hero-glow aria-hidden="true"></div>
+  <div class="site-wrap relative z-10">
     <div class="max-w-4xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 bg-zinc-900 border border-zinc-800 text-[10px] uppercase tracking-widest text-lime-400 font-mono mb-8">
-        <span class="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse" aria-hidden="true"></span>
+      <div class="mb-8 inline-flex items-center gap-2 border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-lime-400">
+        <span class="size-1.5 bg-lime-400" aria-hidden="true"></span>
         They really let him do this
       </div>
-      <h1 class="font-heading text-4xl md:text-7xl font-bold tracking-tight text-white leading-[1.1] mb-8">
-        wherein I pretend to be a{' '}
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-lime-400 to-lime-200">
-          consummate professional
-        </span>{' '}
-        but get distracted.
+      <h1 class="font-heading text-4xl md:text-6xl font-bold tracking-tight text-white leading-[1.08] mb-8">
+        {headlineParts && headlineParts.length === 2 ? (
+          <>
+            {headlineParts[0]}
+            <span class="text-lime-400">{HERO_HEADLINE_ACCENT}</span>
+            {headlineParts[1]}
+          </>
+        ) : (
+          headline
+        )}
       </h1>
       <p class="text-lg md:text-xl text-zinc-400 font-light max-w-2xl leading-relaxed">
-        I've built enough Internets. Some would say{' '}
-        <span class="text-zinc-200 border-b border-lime-400/40 pb-0.5">too many</span>.
+        {ledeParts && ledeParts.length === 2 ? (
+          <>
+            {ledeParts[0]}
+            <span class="text-zinc-200 border-b border-lime-400 pb-0.5">{HERO_LEDE_ACCENT}</span>
+            {ledeParts[1]}
+          </>
+        ) : (
+          lede
+        )}
       </p>
     </div>
   </div>
 </header>
+
+<script>
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  const bind = (hero: Element) => {
+    if (!(hero instanceof HTMLElement) || hero.dataset.glowBound) return
+    const glow = hero.querySelector('[data-hero-glow]')
+    if (!(glow instanceof HTMLElement)) return
+    hero.dataset.glowBound = '1'
+
+    const place = (x: number, y: number) => {
+      glow.style.setProperty('--glow-x', `${x}px`)
+      glow.style.setProperty('--glow-y', `${y}px`)
+    }
+
+    hero.addEventListener('pointermove', (event: PointerEvent) => {
+      if (motion.matches || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return
+      const rect = hero.getBoundingClientRect()
+      place(event.clientX - rect.left, event.clientY - rect.top)
+    })
+
+    hero.addEventListener('pointerleave', () => {
+      place(-640, -640)
+    })
+  }
+
+  document.querySelectorAll('[data-hero-grid]').forEach(bind)
+</script>

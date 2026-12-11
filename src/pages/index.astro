@@ -3,85 +3,106 @@ export const prerender = false
 
 import Layout from '../layouts/Layout.astro'
 import Hero from '../components/homepage/Hero.astro'
-import PostCard from '../components/PostCard.astro'
-import { getPosts } from '../lib/content'
-import { readingMinutes } from '../lib/format'
+import BlogRow from '../components/blog/BlogRow.astro'
+import ProjectCard from '../components/projects/ProjectCard.astro'
+import { getHeroCopy, getPosts, getProjects } from '../lib/content'
+import { formatBlogCode, formatPostDate, readingMinutes } from '../lib/format'
 
-const LIMIT = 6
+const hero = await getHeroCopy()
 
-type CardPost = {
-  slug: string
-  title: string
-  date: Date
-  excerpt?: string
-  category?: string
-  readingMinutes?: number
-  tags?: string[]
-}
-
-let recentPosts: CardPost[] = []
+let posts: Awaited<ReturnType<typeof getPosts>> = []
+let projects: Awaited<ReturnType<typeof getProjects>> = []
 
 try {
-  const posts = await getPosts(LIMIT)
-  recentPosts = posts.map((p) => ({
-    slug: p.slug,
-    title: p.title,
-    date: new Date(p.publishedAt ?? p.createdAt ?? Date.now()),
-    excerpt: p.excerpt,
-    category: p.category,
-    readingMinutes: readingMinutes(p.body),
-    tags: p.categories.map((c) => c.label),
-  }))
+  posts = await getPosts()
 } catch (err) {
   console.error('[home] getPosts failed:', err)
 }
 
-const featured = recentPosts.slice(0, 2)
-const archive = recentPosts.slice(2, 6)
-const year = new Date().getFullYear()
+try {
+  projects = await getProjects()
+} catch (err) {
+  console.error('[home] getProjects failed:', err)
+}
+
+const band = projects.slice(0, 3)
+const latest = posts[0]
+const earlier = posts.slice(1, 5)
+
+function rowDate(value?: string | null) {
+  return new Date(value ?? Date.now())
+}
 ---
 
 <Layout>
-  <Hero />
+  <Hero headline={hero.headline} lede={hero.lede} />
 
-  {featured.length > 0 && (
-    <section class="py-20 md:py-28 px-6 md:px-12 bg-zinc-950">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-zinc-900">
-          <div>
-            <p class="font-mono text-xs text-lime-400 uppercase tracking-widest mb-2">Featured Writing</p>
-            <h2 class="font-heading text-3xl md:text-4xl font-bold text-white">Selected Entries</h2>
-          </div>
-          <span class="text-xs font-mono text-zinc-500 mt-2 md:mt-0">
-            Updated {year} — Ongoing Stream of Consciousness
-          </span>
+  {band.length > 0 && (
+    <section class="border-b border-zinc-800 bg-zinc-950 py-16 sm:py-24">
+      <div class="site-wrap">
+        <div class="mb-10 flex items-end justify-between gap-6">
+          <h2 class="font-heading text-3xl font-bold text-white md:text-4xl">Projects</h2>
+          <a
+            href="/projects"
+            class="inline-flex min-h-11 items-center font-mono text-xs text-zinc-400 no-underline hover:text-lime-400"
+          >
+            All projects
+          </a>
         </div>
-        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12">
-          {featured.map((post, i) => (
-            <div class:list={[i === 0 ? 'lg:col-span-7' : 'lg:col-span-5']}>
-              <PostCard post={post} variant="featured" />
-            </div>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {band.map((project) => (
+            <ProjectCard project={project} heading="h3" />
           ))}
         </div>
       </div>
     </section>
   )}
 
-  {archive.length > 0 && (
-    <section class="py-20 md:py-28 px-6 md:px-12 bg-zinc-950 border-t border-zinc-900">
-      <div class="max-w-7xl mx-auto">
-        <div class="flex items-end justify-between mb-12">
-          <p class="font-mono text-xs text-lime-400 uppercase tracking-widest">The Log Archives</p>
+  {latest && (
+    <section class="bg-zinc-950 py-16 sm:py-24">
+      <div class="site-wrap">
+        <h2 class="mb-8 font-heading text-3xl font-bold text-white md:text-4xl">Latest post</h2>
+        <BlogRow
+          variant="feature"
+          heading="h3"
+          code={latest.blogNumber ? formatBlogCode(latest.blogNumber) : undefined}
+          href={`/blog/${latest.slug}`}
+          title={latest.title}
+          date={rowDate(latest.publishedAt ?? latest.createdAt)}
+          dateLabel={formatPostDate(rowDate(latest.publishedAt ?? latest.createdAt))}
+          category={latest.categories[0]}
+          excerpt={latest.excerpt}
+          minutes={readingMinutes(latest.body)}
+        />
+      </div>
+    </section>
+  )}
+
+  {earlier.length > 0 && (
+    <section class="border-t border-zinc-800 bg-zinc-950 py-16 sm:py-24">
+      <div class="site-wrap">
+        <div class="mb-4 flex items-end justify-between gap-6">
+          <h2 class="font-heading text-3xl font-bold text-white md:text-4xl">Earlier posts</h2>
           <a
             href="/blog"
-            class="text-xs font-mono text-zinc-500 hover:text-lime-400 transition-colors no-underline"
+            class="inline-flex min-h-11 items-center font-mono text-xs text-zinc-400 no-underline hover:text-lime-400"
           >
-            View all posts →
+            All posts
           </a>
         </div>
-        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {archive.map((post) => (
-            <PostCard post={post} variant="archive" />
+        <div>
+          {earlier.map((post) => (
+            <BlogRow
+              heading="h3"
+              code={post.blogNumber ? formatBlogCode(post.blogNumber) : undefined}
+              href={`/blog/${post.slug}`}
+              title={post.title}
+              date={rowDate(post.publishedAt ?? post.createdAt)}
+              dateLabel={formatPostDate(rowDate(post.publishedAt ?? post.createdAt))}
+              category={post.categories[0]}
+              excerpt={post.excerpt}
+              minutes={readingMinutes(post.body)}
+            />
           ))}
         </div>
       </div>

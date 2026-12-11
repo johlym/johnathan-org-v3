@@ -1,16 +1,14 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from '../layouts/Layout.astro'
 ---
 
 <Layout title="404">
-  <section class="w-full bg-zinc-950 border-b border-zinc-900 flex-1 flex items-center justify-center" style="min-height: calc(100vh - 13rem);">
-    <div class="max-w-2xl mx-auto px-6 py-10 w-full">
-      <div class="flex flex-col items-center text-center">
-        <div class="relative mb-8">
-          <p class="text-[10rem] md:text-[14rem] font-heading font-bold text-zinc-900 leading-none select-none">404</p>
-        </div>
-        <h1 class="text-white text-3xl md:text-4xl font-heading font-bold leading-tight mb-4">sh*t's broke</h1>
-        <p class="text-zinc-500 text-sm leading-relaxed max-w-md mb-10">
+  <section class="grid-bg flex flex-1 items-center justify-center border-b border-zinc-800 py-16 sm:py-24">
+    <div class="site-wrap w-full">
+      <div class="corner-ticks mx-auto max-w-2xl border border-zinc-800 bg-zinc-950 px-6 py-12 text-center sm:px-10">
+        <p class="select-none font-heading text-8xl font-bold leading-none text-zinc-800 md:text-9xl" aria-hidden="true">404</p>
+        <h1 class="mb-4 mt-6 font-heading text-3xl font-bold leading-tight text-white md:text-4xl">sh*t's broke</h1>
+        <p class="mx-auto mb-10 max-w-md text-sm leading-relaxed text-zinc-400">
           the page you were looking for isn't here.<br />
           maybe it was never here.<br />
           maybe it was, and decided to leave.<br />
@@ -18,11 +16,11 @@ import Layout from '../layouts/Layout.astro';
         </p>
         <a
           href="/"
-          class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-lime-400 hover:text-black border border-zinc-800 text-sm font-medium px-4 py-2 transition-all duration-300 no-underline text-zinc-100"
+          class="inline-flex min-h-11 items-center gap-2 border border-lime-400 bg-lime-400/10 px-4 font-mono text-xs uppercase tracking-wider text-lime-400 no-underline hover:bg-lime-400 hover:text-zinc-950"
         >
           <span>Back home</span>
-          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+          <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M7 17L17 7M17 7H7M17 7v10"></path>
           </svg>
         </a>
       </div>

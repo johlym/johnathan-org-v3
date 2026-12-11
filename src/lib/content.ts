@@ -2,6 +2,7 @@ import {
   getEmDashCollection,
   getEmDashEntry,
   getMenu,
+  getPluginSetting,
   getSiteSettings as getEmDashSiteSettings,
   getEntryTerms,
   getEntriesByTerm,
@@ -14,8 +15,16 @@ import {
   type Widget,
   type WidgetArea,
 } from 'emdash'
+import { DEFAULT_HERO_HEADLINE, DEFAULT_HERO_LEDE } from './hero-copy'
 
-export type NavLink = { href: string; label: string }
+export type NavLink = { href: string; label: string; iconClasses?: string }
+
+/** Keep only Font Awesome class tokens from a menu item's CSS classes field. */
+export function fontAwesomeClasses(value?: string | null): string | undefined {
+  if (!value) return undefined
+  const tokens = value.split(/\s+/).filter((token) => /^fa-[a-z0-9-]+$/i.test(token))
+  return tokens.length ? tokens.join(' ') : undefined
+}
 
 export type CategoryTerm = { label: string; slug: string }
 
@@ -33,6 +42,8 @@ export type EmDashPost = {
   /** First category label (convenience). */
   category?: string
   categories: CategoryTerm[]
+  /** 1-based place in publication order. Oldest published post is 1. */
+  blogNumber?: number
   edit?: EditProxy
   isPreview?: boolean
 }
@@ -79,6 +90,10 @@ export type EmDashProject = {
   stack: string[]
   description: unknown
   excerpt?: string
+  yearStart?: number | null
+  yearEnd?: number | null
+  /** 1-based place in publication order. Oldest published project is 1. */
+  projectNumber?: number
   publishedAt?: string | null
   createdAt?: string
   updatedAt?: string
@@ -190,6 +205,7 @@ async function menuToNav(name: string): Promise<NavLink[]> {
       .map((item) => ({
         href: item.url || '/',
         label: item.label || '',
+        iconClasses: name === 'socials' ? fontAwesomeClasses(item.cssClasses) : undefined,
       }))
       .filter((l) => l.label)
   } catch {
@@ -197,20 +213,49 @@ async function menuToNav(name: string): Promise<NavLink[]> {
   }
 }
 
-export async function getPosts(limit = 100) {
-  const { entries, error } = await getEmDashCollection('posts', {
-    status: 'published',
-    limit,
+function publicationTime(post: { publishedAt?: string | null; createdAt?: string }) {
+  const raw = post.publishedAt ?? post.createdAt
+  const time = raw ? new Date(raw).getTime() : 0
+  return Number.isFinite(time) ? time : 0
+}
+
+/** Oldest published post is 1. Ties break on the entry id so the number stays put. */
+function assignBlogNumbers(posts: EmDashPost[]) {
+  const ordered = [...posts].sort((a, b) => {
+    const delta = publicationTime(a) - publicationTime(b)
+    if (delta !== 0) return delta
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
   })
-  if (error) throw error
+  ordered.forEach((post, index) => {
+    post.blogNumber = index + 1
+  })
+}
 
+async function loadPublishedPosts(): Promise<EmDashPost[]> {
   const posts: EmDashPost[] = []
-  for (const entry of entries) {
-    const categories = await categoriesForEntry(entry)
-    posts.push(mapPostEntry(entry, categories))
+  let cursor: string | undefined
+  for (let page = 0; page < 40; page++) {
+    const result = await getEmDashCollection('posts', {
+      status: 'published',
+      limit: 100,
+      orderBy: { published_at: 'asc' },
+      ...(cursor ? { cursor } : {}),
+    })
+    if (result.error) throw result.error
+    for (const entry of result.entries) {
+      const categories = await categoriesForEntry(entry)
+      posts.push(mapPostEntry(entry, categories))
+    }
+    if (!result.nextCursor || result.nextCursor === cursor || result.entries.length === 0) break
+    cursor = result.nextCursor
   }
+  assignBlogNumbers(posts)
+  return posts
+}
 
-  return sortPostsByDate(posts)
+export async function getPosts(limit?: number) {
+  const posts = sortPostsByDate(await loadPublishedPosts())
+  return typeof limit === 'number' ? posts.slice(0, limit) : posts
 }
 
 function paginatePosts(all: EmDashPost[], page = 1, perPage = BLOG_PER_PAGE): PaginatedPosts {
@@ -228,7 +273,7 @@ function paginatePosts(all: EmDashPost[], page = 1, perPage = BLOG_PER_PAGE): Pa
 }
 
 export async function getPaginatedPosts(page = 1, perPage = BLOG_PER_PAGE): Promise<PaginatedPosts> {
-  return paginatePosts(await getPosts(1000), page, perPage)
+  return paginatePosts(await getPosts(), page, perPage)
 }
 
 export async function getPaginatedPostsByCategory(
@@ -236,36 +281,13 @@ export async function getPaginatedPostsByCategory(
   page = 1,
   perPage = BLOG_PER_PAGE,
 ): Promise<PaginatedPosts> {
-  // Prefer EmDash's term filter (same path admin counts use) over client-side filtering
   try {
-    const { entries, error } = await getEmDashCollection('posts', {
-      status: 'published',
-      limit: 1000,
-      where: { category: categorySlug },
-    })
-    if (error) throw error
-
-    const posts: EmDashPost[] = []
-    for (const entry of entries) {
-      const categories = await categoriesForEntry(entry)
-      posts.push(mapPostEntry(entry, categories))
-    }
-    return paginatePosts(sortPostsByDate(posts), page, perPage)
+    const posts = (await getPosts()).filter((post) =>
+      post.categories.some((category) => category.slug === categorySlug),
+    )
+    return paginatePosts(posts, page, perPage)
   } catch {
-    // Fallback: getEntriesByTerm
-    try {
-      const entries = await getEntriesByTerm('posts', 'category', categorySlug)
-      const posts: EmDashPost[] = []
-      for (const entry of entries) {
-        const data = entryData(entry)
-        if (data.status && data.status !== 'published') continue
-        const categories = await categoriesForEntry(entry)
-        posts.push(mapPostEntry(entry, categories))
-      }
-      return paginatePosts(sortPostsByDate(posts), page, perPage)
-    } catch {
-      return paginatePosts([], page, perPage)
-    }
+    return paginatePosts([], page, perPage)
   }
 }
 
@@ -350,6 +372,25 @@ export async function getPage(slug: string) {
     edit: entry.edit,
     isPreview,
   } satisfies EmDashPage
+}
+
+function settingText(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined
+}
+
+export async function getHeroCopy() {
+  try {
+    const [headline, lede] = await Promise.all([
+      getPluginSetting<string>('homepage', 'headline'),
+      getPluginSetting<string>('homepage', 'lede'),
+    ])
+    return {
+      headline: settingText(headline) ?? DEFAULT_HERO_HEADLINE,
+      lede: settingText(lede) ?? DEFAULT_HERO_LEDE,
+    }
+  } catch {
+    return { headline: DEFAULT_HERO_HEADLINE, lede: DEFAULT_HERO_LEDE }
+  }
 }
 
 export async function getSiteSettings() {
@@ -507,6 +548,12 @@ function portableTextExcerpt(value: unknown, max = 180): string | undefined {
   return `${plain.slice(0, max).replace(/\s+\S*$/, '')}…`
 }
 
+function yearField(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.trunc(value)
+  if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) return Number(value.trim())
+  return null
+}
+
 function parseStack(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value.map((item) => String(item).trim()).filter(Boolean)
@@ -539,6 +586,8 @@ function mapProjectEntry(
     stack: parseStack(data.stack),
     description: data.description,
     excerpt: portableTextExcerpt(data.description) ?? stringField(seo?.description),
+    yearStart: yearField(data.year_start),
+    yearEnd: yearField(data.year_end),
     publishedAt: (data.publishedAt as string | Date | null | undefined)
       ? String(data.publishedAt)
       : null,
@@ -559,20 +608,54 @@ function sortProjects(projects: EmDashProject[]) {
   return projects
 }
 
-export async function getProjects() {
-  const { entries, error } = await getEmDashCollection('projects', {
-    status: 'published',
-    limit: 1000,
+/** Oldest published project is 1. Ties break on the entry id. */
+function assignProjectNumbers(projects: EmDashProject[]) {
+  const ordered = [...projects].sort((a, b) => {
+    const delta = publicationTime(a) - publicationTime(b)
+    if (delta !== 0) return delta
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
   })
-  if (error) throw error
+  ordered.forEach((project, index) => {
+    project.projectNumber = index + 1
+  })
+}
 
-  return sortProjects(entries.map((entry) => mapProjectEntry(entry)))
+async function loadPublishedProjects(): Promise<EmDashProject[]> {
+  const projects: EmDashProject[] = []
+  let cursor: string | undefined
+  for (let page = 0; page < 40; page++) {
+    const result = await getEmDashCollection('projects', {
+      status: 'published',
+      limit: 100,
+      orderBy: { published_at: 'asc' },
+      ...(cursor ? { cursor } : {}),
+    })
+    if (result.error) throw result.error
+    for (const entry of result.entries) {
+      projects.push(mapProjectEntry(entry))
+    }
+    if (!result.nextCursor || result.nextCursor === cursor || result.entries.length === 0) break
+    cursor = result.nextCursor
+  }
+  assignProjectNumbers(projects)
+  return projects
+}
+
+export async function getProjects() {
+  return sortProjects(await loadPublishedProjects())
 }
 
 export async function getProject(slug: string) {
   const { entry, error, isPreview } = await getEmDashEntry('projects', slug)
   if (error || !entry) return null
-  return mapProjectEntry(entry, { isPreview })
+  const project = mapProjectEntry(entry, { isPreview })
+  try {
+    const match = (await getProjects()).find((item) => item.id === project.id)
+    if (match?.projectNumber) project.projectNumber = match.projectNumber
+  } catch {
+    // The page can still render without a sequence number.
+  }
+  return project
 }
 
 export async function getWorkExperience(ids?: string[]) {

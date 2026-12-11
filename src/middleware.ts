@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'astro:middleware'
+import { ensureContactForm } from './lib/ensure-contact-form'
 import { ensureProjectsSchema } from './lib/ensure-projects-schema'
 
 /**
@@ -7,7 +8,10 @@ import { ensureProjectsSchema } from './lib/ensure-projects-schema'
  * Content without a manual Content Types step.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
-  if (context.url.pathname.startsWith('/_emdash')) {
+  const path = context.url.pathname
+  const touchesProjects =
+    path.startsWith('/_emdash') || path === '/' || path.startsWith('/projects')
+  if (touchesProjects) {
     const db = context.locals.emdash?.db
     if (db) {
       try {
@@ -17,6 +21,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
         }
       } catch (error) {
         console.error('[projects-schema] Failed to ensure projects collection:', error)
+      }
+    }
+  }
+
+  const touchesContact = path === '/about' || path.startsWith('/_emdash')
+  if (touchesContact) {
+    const db = context.locals.emdash?.db
+    if (db) {
+      try {
+        await ensureContactForm(db)
+      } catch (error) {
+        console.error('[contact-form] Failed to ensure the contact form:', error)
       }
     }
   }

@@ -1,57 +1,74 @@
 ---
 import { projectThumbImage } from '../../lib/image'
 import { toPublicMediaUrl, type EmDashProject } from '../../lib/content'
+import { formatProjectCode, formatProjectSpan } from '../../lib/format'
+import NoProjectImage from './NoProjectImage.astro'
 
 interface Props {
   project: EmDashProject
+  heading?: 'h2' | 'h3'
 }
 
-const { project } = Astro.props
+const { project, heading = 'h2' } = Astro.props
+const Heading = heading
 const href = `/projects/${project.slug}`
 const cover = project.screenshot
 const coverUrl = cover
   ? toPublicMediaUrl(cover.url, Astro.locals.emdash?.getPublicMediaUrl)
   : ''
 const coverSrc = coverUrl ? projectThumbImage(coverUrl) : ''
+const code = project.projectNumber ? formatProjectCode(project.projectNumber) : undefined
+const span = formatProjectSpan(project.yearStart, project.yearEnd)
 ---
 
-<a
-  href={href}
-  class="group flex flex-col bg-zinc-900/20 border border-zinc-900 hover:border-lime-400/30 transition-all duration-300 no-underline h-full overflow-hidden"
->
+<article class="group flex h-full flex-col border border-zinc-800 bg-zinc-900/20">
   {coverSrc ? (
-    <div class="aspect-[16/10] bg-zinc-900 overflow-hidden">
+    <div class="aspect-[16/10] overflow-hidden bg-zinc-900">
       <img
         src={coverSrc}
-        alt={cover?.alt || project.title}
+        alt=""
         width="400"
         height="250"
         sizes="400px"
-        class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-[filter] duration-300"
+        class="h-full w-full object-cover grayscale transition-[filter] duration-300 motion-safe:group-hover:grayscale-0"
         loading="lazy"
       />
     </div>
-  ) : null}
+  ) : (
+    <NoProjectImage />
+  )}
 
-  <div class="flex flex-col grow p-6">
-    <h2 class="font-heading font-bold text-lg text-white group-hover:text-lime-400 transition-colors leading-snug text-pretty mb-3">
-      {project.title || 'Untitled project'}
-    </h2>
+  <div class="flex grow flex-col p-6">
+    {(code || span) && (
+      <p class="mb-3 font-mono text-xs text-zinc-400">
+        {code && <span class="text-lime-400">{code}</span>}
+        {code && span && <span>{' · '}</span>}
+        {span && <span>{span}</span>}
+      </p>
+    )}
+    <Heading class="mb-3 font-heading text-lg font-bold leading-snug text-pretty">
+      <a
+        href={href}
+        class="text-white underline decoration-zinc-400 underline-offset-4 hover:text-lime-400 hover:decoration-lime-400"
+      >
+        {project.title || 'Untitled project'}
+      </a>
+    </Heading>
 
     {project.excerpt && (
-      <p class="text-sm text-zinc-400 leading-relaxed mb-4">
+      <p class="mb-4 text-sm leading-relaxed text-zinc-400">
         {project.excerpt}
       </p>
     )}
 
     {project.stack.length > 0 && (
-      <div class="mt-auto flex flex-wrap gap-1.5">
+      <ul class="mt-auto flex flex-wrap gap-1.5">
         {project.stack.map((item) => (
-          <span class="text-[10px] font-mono text-lime-400/70 px-2 py-1 bg-lime-400/10">
+          <li class="bg-lime-400/10 px-2 py-1 font-mono text-[10px] text-lime-400/70">
             {item}
-          </span>
+          </li>
         ))}
-      </div>
+      </ul>
     )}
   </div>
-</a>
+</article>

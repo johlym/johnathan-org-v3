@@ -28,6 +28,9 @@
     "@astrojs/rss": "^4.0.20",
     "@bentonow/bento-node-sdk": "^2.0.0",
     "@emdash-cms/cloudflare": "^1.7.1",
+    "@emquix/quixforms-astro": "file:vendor/quixforms/astro",
+    "@emquix/quixforms-core-plugin": "file:vendor/quixforms/emquix-quixforms-core-plugin-0.1.5.tgz",
+    "@emquix/quixforms-engine": "file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz",
     "astro": "^7.5.0",
     "better-sqlite3": "^13.0.2",
     "emdash": "^1.7.1",
@@ -52,6 +55,7 @@
       "workerd"
     ],
     "overrides": {
+      "@emquix/quixforms-engine": "file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz",
       "@hono/node-server@2": "2.1.11",
       "@modelcontextprotocol/sdk": "1.32.2",
       "body-parser": "2.4.0",

@@ -2,9 +2,10 @@
 interface Props {
   href: string
   label: string
+  variant?: 'bar' | 'panel'
 }
 
-const { href, label } = Astro.props
+const { href, label, variant = 'bar' } = Astro.props
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
 const target = href.replace(/\/$/, '') || '/'
 const isActive =
@@ -16,10 +17,13 @@ const isActive =
 <a
   href={href}
   class:list={[
-    'font-medium text-sm no-underline lowercase transition-colors',
-    isActive ? 'text-lime-400' : 'text-zinc-400 hover:text-lime-400',
+    'font-mono text-xs uppercase tracking-widest no-underline',
+    variant === 'panel' ? 'flex min-h-11 items-center px-3' : 'inline-flex min-h-11 items-center',
+    isActive
+      ? 'text-lime-400 underline decoration-2 underline-offset-4'
+      : 'text-zinc-400 hover:text-lime-400',
   ]}
-  aria-current={isActive ? 'page' : undefined}
+  aria-current={pathname === target ? 'page' : isActive ? 'true' : undefined}
 >
   {label}
 </a>

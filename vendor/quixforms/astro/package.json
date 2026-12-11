@@ -1,0 +1,39 @@
+{
+  "name": "@emquix/quixforms-astro",
+  "version": "0.1.1",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "EmQuix",
+    "url": "https://emquix.com"
+  },
+  "private": true,
+  "exports": {
+    ".": "./src/index.tsx",
+    "./Form.astro": "./src/Form.astro",
+    "./pages": {
+      "types": "./src/pages.d.mts",
+      "import": "./src/pages.mjs"
+    },
+    "./style.css": "./src/style.css"
+  },
+  "files": [
+    "src",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/emquix-com/QuixForms.git",
+    "directory": "packages/astro"
+  },
+  "dependencies": {
+    "@emquix/quixforms-engine": "0.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "astro": "^7.4.2",
+    "@astrojs/react": "^7.1.1"
+  }
+}

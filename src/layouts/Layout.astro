@@ -56,14 +56,16 @@ applyCacheHints(Astro.cache, { tags: ['site'] })
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <script is:inline src="https://cdn.usefathom.com/script.js" data-site="PSXSYBXV" defer></script>
+    <script is:inline src="https://kit.fontawesome.com/672afa0713.js" crossorigin="anonymous"></script>
   </head>
   <body class="min-h-dvh flex flex-col bg-zinc-950 text-zinc-100 isolate font-body selection:bg-lime-400 selection:text-black">
+    <a href="#content" class="skip-link">Skip to content</a>
     <Header siteTitle={siteTitle} navLinks={navLinks} />
-    <main class="flex-1 w-full">
+    <main id="content" tabindex="-1" class="flex w-full flex-1 flex-col scroll-mt-20 outline-none">
       <slot />
     </main>
     <Footer
@@ -72,5 +74,15 @@ applyCacheHints(Astro.cache, { tags: ['site'] })
       primaryLinks={navLinks}
       socialLinks={socialLinks}
     />
+    <script>
+      const markScrollableCode = () => {
+        document.querySelectorAll('pre').forEach((block) => {
+          if (!(block instanceof HTMLElement)) return
+          if (block.scrollWidth > block.clientWidth + 1) block.tabIndex = 0
+        })
+      }
+      markScrollableCode()
+      window.addEventListener('load', markScrollableCode)
+    </script>
   </body>
 </html>

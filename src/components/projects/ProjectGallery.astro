@@ -4,10 +4,9 @@ import { toPublicMediaUrl, type ProjectImage } from '../../lib/content'
 
 interface Props {
   image: ProjectImage
-  title: string
 }
 
-const { image, title } = Astro.props
+const { image } = Astro.props
 const publicUrl = toPublicMediaUrl(image.url, Astro.locals.emdash?.getPublicMediaUrl)
 const optimized = projectDetailImage(publicUrl)
 ---
@@ -16,7 +15,7 @@ const optimized = projectDetailImage(publicUrl)
   <div class="overflow-hidden">
     <img
       src={optimized}
-      alt={image.alt || title}
+      alt={image.alt || ''}
       width="768"
       height="480"
       sizes="768px"
