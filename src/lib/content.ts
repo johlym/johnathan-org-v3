@@ -17,7 +17,14 @@ import {
 } from 'emdash'
 import { DEFAULT_HERO_HEADLINE, DEFAULT_HERO_LEDE } from './hero-copy'
 
-export type NavLink = { href: string; label: string }
+export type NavLink = { href: string; label: string; iconClasses?: string }
+
+/** Keep only Font Awesome class tokens from a menu item's CSS classes field. */
+export function fontAwesomeClasses(value?: string | null): string | undefined {
+  if (!value) return undefined
+  const tokens = value.split(/\s+/).filter((token) => /^fa-[a-z0-9-]+$/i.test(token))
+  return tokens.length ? tokens.join(' ') : undefined
+}
 
 export type CategoryTerm = { label: string; slug: string }
 
@@ -198,6 +205,7 @@ async function menuToNav(name: string): Promise<NavLink[]> {
       .map((item) => ({
         href: item.url || '/',
         label: item.label || '',
+        iconClasses: name === 'socials' ? fontAwesomeClasses(item.cssClasses) : undefined,
       }))
       .filter((l) => l.label)
   } catch {

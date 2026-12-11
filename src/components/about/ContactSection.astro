@@ -30,9 +30,10 @@ const mailto = `mailto:${CONTACT_EMAIL}`
               <li>
                 <a
                   href={link.href}
-                  class="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-lime-400 underline decoration-lime-400 underline-offset-2 hover:text-lime-300"
+                  class="inline-flex min-h-11 items-center gap-2 font-mono text-xs uppercase tracking-widest text-lime-400 underline decoration-lime-400 underline-offset-2 hover:text-lime-300"
                 >
-                  {link.label}
+                  {link.iconClasses && <i class={link.iconClasses} aria-hidden="true"></i>}
+                  <span>{link.label}</span>
                 </a>
               </li>
             ))}
