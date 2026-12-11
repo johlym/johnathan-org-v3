@@ -204,21 +204,32 @@
     linear-gradient(to right, var(--color-lime-400) 1px, transparent 1px),
     linear-gradient(to bottom, var(--color-lime-400) 1px, transparent 1px);
   background-size: 32px 32px;
-  --glow-x: -200px;
-  --glow-y: -200px;
+  --glow-x: -640px;
+  --glow-y: -640px;
+  /* Full strength at the cursor, cosine falloff, gone at 512px. */
   -webkit-mask-image: radial-gradient(
     circle at var(--glow-x) var(--glow-y),
     #000 0,
-    #000 24px,
-    rgb(0 0 0 / 0.5) 48px,
-    transparent 96px
+    rgb(0 0 0 / 0.96) 64px,
+    rgb(0 0 0 / 0.85) 128px,
+    rgb(0 0 0 / 0.69) 192px,
+    rgb(0 0 0 / 0.5) 256px,
+    rgb(0 0 0 / 0.31) 320px,
+    rgb(0 0 0 / 0.15) 384px,
+    rgb(0 0 0 / 0.04) 448px,
+    transparent 512px
   );
   mask-image: radial-gradient(
     circle at var(--glow-x) var(--glow-y),
     #000 0,
-    #000 24px,
-    rgb(0 0 0 / 0.5) 48px,
-    transparent 96px
+    rgb(0 0 0 / 0.96) 64px,
+    rgb(0 0 0 / 0.85) 128px,
+    rgb(0 0 0 / 0.69) 192px,
+    rgb(0 0 0 / 0.5) 256px,
+    rgb(0 0 0 / 0.31) 320px,
+    rgb(0 0 0 / 0.15) 384px,
+    rgb(0 0 0 / 0.04) 448px,
+    transparent 512px
   );
 }
 
