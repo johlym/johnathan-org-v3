@@ -30,6 +30,17 @@
       "database_id": "8656333c-aafb-4a71-9be2-c45fd43b92d9"
     }
   ],
+  // Shared database for Worker Previews. Every preview that inherits this
+  // id uses the same D1. Production stays on johnathan-org-emdash above.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "johnathan-org-previews",
+        "database_id": "56934a4d-3c99-47fc-a333-b6d3fe85ab84"
+      }
+    ]
+  },
   // Astro sessions. EmDash sign-in reads this KV binding. Wrangler
   // provisions the namespace on deploy when no id is set. If a SESSION
   // namespace already exists for this Worker, put its id here first.
