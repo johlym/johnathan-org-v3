@@ -96,22 +96,24 @@ export type PaginatedPosts = {
 
 export const BLOG_PER_PAGE = 12
 
-function entryData(entry: { id: string; data: Record<string, unknown> }) {
-  return entry.data
+function entryData(entry: { id: string; data: object }): Record<string, unknown> {
+  // Generated collection types have no string index signature, so they are
+  // not assignable to Record<string, unknown>. The fields below are read loosely.
+  return entry.data as Record<string, unknown>
 }
 
 /**
  * EmDash ContentEntry: `data.id` is the ULID (used in content_taxonomies),
  * `entry.id` is typically the slug.
  */
-function entryDbId(entry: { id: string; data: Record<string, unknown> }) {
-  const fromData = entry.data.id
+function entryDbId(entry: { id: string; data: object }) {
+  const fromData = (entry.data as { id?: unknown }).id
   if (typeof fromData === 'string' && fromData) return fromData
   return entry.id
 }
 
-function entrySlug(entry: { id: string; data: Record<string, unknown> }, fallback?: string) {
-  const data = entry.data
+function entrySlug(entry: { id: string; data: object }, fallback?: string) {
+  const data = entry.data as { slug?: unknown }
   const fromData = data.slug
   if (typeof fromData === 'string' && fromData) return fromData
   const top = (entry as { slug?: unknown }).slug
@@ -129,11 +131,11 @@ function mapCategoryTerms(terms: Array<{ label?: string; slug?: string }> | unde
     .filter((t) => t.label && t.slug)
 }
 
-async function categoriesForEntry(
-  entry: { id: string; data: Record<string, unknown> },
-): Promise<CategoryTerm[]> {
+async function categoriesForEntry(entry: { id: string; data: object }): Promise<CategoryTerm[]> {
   // Prefer terms hydrated onto the entry by getEmDashCollection / getEmDashEntry
-  const hydrated = entry.data.terms as Record<string, Array<{ label?: string; slug?: string }>> | undefined
+  const hydrated = (entry.data as { terms?: unknown }).terms as
+    | Record<string, Array<{ label?: string; slug?: string }>>
+    | undefined
   if (hydrated?.category?.length) {
     return mapCategoryTerms(hydrated.category)
   }
@@ -148,7 +150,7 @@ async function categoriesForEntry(
 }
 
 function mapPostEntry(
-  entry: { id: string; data: Record<string, unknown>; edit?: EditProxy; slug?: string },
+  entry: { id: string; data: object; edit?: EditProxy; slug?: string },
   categories: CategoryTerm[],
   opts?: { isPreview?: boolean },
 ): EmDashPost {
@@ -517,7 +519,7 @@ function parseStack(value: unknown): string[] {
 }
 
 function mapProjectEntry(
-  entry: { id: string; data: Record<string, unknown>; edit?: EditProxy; slug?: string },
+  entry: { id: string; data: object; edit?: EditProxy; slug?: string },
   opts?: { isPreview?: boolean },
 ): EmDashProject {
   const data = entryData(entry)

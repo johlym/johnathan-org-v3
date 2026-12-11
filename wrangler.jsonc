@@ -30,6 +30,19 @@
       "database_id": "8656333c-aafb-4a71-9be2-c45fd43b92d9"
     }
   ],
+  // Astro sessions. EmDash sign-in reads this KV binding. Wrangler
+  // provisions the namespace on deploy when no id is set. If a SESSION
+  // namespace already exists for this Worker, put its id here first.
+  "kv_namespaces": [
+    {
+      "binding": "SESSION"
+    }
+  ],
+  // On-demand image transforms via the Cloudflare Images binding.
+  // EmDash serves the original file if the binding returns an error.
+  "images": {
+    "binding": "IMAGES"
+  },
   "r2_buckets": [
     {
       "binding": "MEDIA",

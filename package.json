@@ -22,26 +22,26 @@
     "seed": ".emdash/seed.json"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@astrojs/cloudflare": "13.7.0",
-    "@astrojs/react": "^6.0.2",
-    "@astrojs/rss": "^4.0.19",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "14.4.11",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/rss": "^4.0.20",
     "@bentonow/bento-node-sdk": "^2.0.0",
-    "@emdash-cms/cloudflare": "^1.4.0",
-    "astro": "^6.4.8",
+    "@emdash-cms/cloudflare": "^1.7.1",
+    "astro": "^7.5.0",
     "better-sqlite3": "^13.0.2",
-    "emdash": "^1.4.0",
+    "emdash": "^1.7.1",
     "obug": "^3.0.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "wrangler": "^4.116.0"
+    "wrangler": "^4.173.1"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.0.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/better-sqlite3": "^7.6.13",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "tailwindcss": "^4.0.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.0"
   },
   "pnpm": {
@@ -52,7 +52,22 @@
       "workerd"
     ],
     "overrides": {
-      "vite": "7.3.6"
+      "@hono/node-server@2": "2.1.11",
+      "@modelcontextprotocol/sdk": "1.32.2",
+      "body-parser": "2.4.0",
+      "cross-spawn@7": "7.1.1",
+      "dompurify": "3.5.1",
+      "fast-uri@3": "3.1.9",
+      "hono@4": "4.13.16",
+      "ip-address": "10.7.7",
+      "picomatch@2": "2.3.2",
+      "proxy-addr": "2.0.8",
+      "qs@6": "6.16.1",
+      "sanitize-html": "2.18.2",
+      "seroval": "1.6.11",
+      "smol-toml": "1.9.1",
+      "source-map-js@<1.2.2": "1.2.2",
+      "ws": "8.23.2"
     }
   }
 }
