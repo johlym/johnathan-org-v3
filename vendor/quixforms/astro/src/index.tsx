@@ -52,6 +52,7 @@ export function FieldInput({
         <textarea
           {...props}
           placeholder={f.placeholder}
+          maxLength={10000}
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -116,6 +117,7 @@ export function FieldInput({
             )[f.type] ?? "text"
           }
           placeholder={f.placeholder}
+          maxLength={10000}
           value={String(value ?? "")}
           onChange={(e) =>
             onChange(
@@ -143,6 +145,8 @@ export function FormView({
 }) {
   const prefix = useId();
   const submitting = useRef(false);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const pendingFocus = useRef<string | null>(null);
   const [values, setValues] = useState<Values>({}),
     [page, setPage] = useState(0),
     [errors, setErrors] = useState<Record<string, string>>({}),
@@ -159,6 +163,22 @@ export function FormView({
   for (let i = pages.length - 1; i >= 0; i--)
     if (pages.length > 1 && !pages[i].length) pages.splice(i, 1);
   const active = Math.min(page, pages.length - 1);
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (!target) return;
+    pendingFocus.current = null;
+    if (target === "status") {
+      statusRef.current?.focus();
+      return;
+    }
+    const node = document.getElementById(prefix + target);
+    const control =
+      node instanceof HTMLElement &&
+      !node.matches("input, textarea, select, button")
+        ? node.querySelector("input, textarea, select")
+        : node;
+    if (control instanceof HTMLElement) control.focus();
+  });
   return (
     <form
       className={"quixforms qf-preset-" + form.appearance}
@@ -175,7 +195,13 @@ export function FormView({
                 ),
               );
         setErrors(relevant);
-        if (Object.keys(relevant).length) return;
+        if (Object.keys(relevant).length) {
+          const firstField = Object.keys(relevant).find((id) => id !== "_form");
+          if (relevant._form && !firstField) setMessage(relevant._form);
+          pendingFocus.current = firstField ?? "status";
+          return;
+        }
+        setMessage("");
         if (active < pages.length - 1) {
           setPage(active + 1);
           return;
@@ -186,12 +212,28 @@ export function FormView({
         try {
           setMessage(await onSubmit(checked.values));
           setComplete(true);
+          pendingFocus.current = "status";
         } catch (error) {
-          setMessage(
-            error instanceof Error
-              ? error.message
-              : "Unable to submit. Please try again.",
-          );
+          const fieldErrors =
+            error instanceof Error &&
+            "fieldErrors" in error &&
+            error.fieldErrors &&
+            typeof error.fieldErrors === "object"
+              ? (error.fieldErrors as Record<string, string>)
+              : null;
+          if (fieldErrors && Object.keys(fieldErrors).length) {
+            setErrors(fieldErrors);
+            const firstField = Object.keys(fieldErrors).find((id) => id !== "_form");
+            if (fieldErrors._form) setMessage(fieldErrors._form);
+            pendingFocus.current = firstField ?? "status";
+          } else {
+            setMessage(
+              error instanceof Error
+                ? error.message
+                : "Unable to submit. Please try again.",
+            );
+            pendingFocus.current = "status";
+          }
         } finally {
           submitting.current = false;
           setBusy(false);
@@ -213,7 +255,17 @@ export function FormView({
             field={f}
             value={values[f.id]}
             error={errors[f.id]}
-            onChange={(v) => setValues({ ...values, [f.id]: v })}
+            onChange={(v) => {
+              const next = { ...values, [f.id]: v };
+              setValues(next);
+              const checked = validate(form, next);
+              setErrors((current) => {
+                const copy = { ...current };
+                if (checked.errors[f.id]) copy[f.id] = checked.errors[f.id];
+                else delete copy[f.id];
+                return copy;
+              });
+            }}
           />
         ))}
       </div>
@@ -223,7 +275,11 @@ export function FormView({
         </button>
       )}
       {children}
-      <button type="submit" disabled={busy || complete}>
+      <button
+        type="submit"
+        aria-disabled={busy || complete || undefined}
+        aria-busy={busy || undefined}
+      >
         {complete
           ? "Submitted"
           : busy
@@ -232,7 +288,9 @@ export function FormView({
               ? "Next"
               : "Submit"}
       </button>
-      <p role="status">{message}</p>
+      <p ref={statusRef} role="status" tabIndex={-1}>
+        {message}
+      </p>
     </form>
   );
 }
@@ -348,6 +406,12 @@ export function QuixForm({
           const result = await response.json();
           if (!response.ok || !result.data?.ok) {
             const code = result.data?.error;
+            if (code === "VALIDATION" && result.data?.errors) {
+              const failure = new Error("Please check your answers.");
+              (failure as Error & { fieldErrors?: Record<string, string> }).fieldErrors =
+                result.data.errors;
+              throw failure;
+            }
             throw new Error(
               code === "RATE_LIMIT"
                 ? "Too many attempts. Please wait a minute."

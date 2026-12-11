@@ -294,7 +294,8 @@
   font-weight: 600;
 }
 
-.about-contact .quixforms button:disabled {
+.about-contact .quixforms button:disabled,
+.about-contact .quixforms button[aria-disabled="true"] {
   opacity: 1;
   background: var(--color-zinc-700);
   color: var(--color-zinc-100);
