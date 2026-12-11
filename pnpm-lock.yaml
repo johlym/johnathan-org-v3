@@ -5,6 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@emquix/quixforms-engine': file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz
   '@hono/node-server@2': 2.1.11
   '@modelcontextprotocol/sdk': 1.32.2
   body-parser: 2.4.0
@@ -44,6 +45,15 @@ importers:
       '@emdash-cms/cloudflare':
         specifier: ^1.7.1
         version: 1.7.1(32ff3fdc406c70611abc33c6aa061e2a)
+      '@emquix/quixforms-astro':
+        specifier: file:vendor/quixforms/astro
+        version: file:vendor/quixforms/astro(@astrojs/react@7.1.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vite@8.4.2(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(astro@7.5.0(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(react@19.2.8)
+      '@emquix/quixforms-core-plugin':
+        specifier: file:vendor/quixforms/emquix-quixforms-core-plugin-0.1.5.tgz
+        version: file:vendor/quixforms/emquix-quixforms-core-plugin-0.1.5.tgz(emdash@1.7.1(@astrojs/react@7.1.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vite@8.4.2(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@atcute/cbor@2.3.7(@atcute/cid@2.4.2))(@atcute/cid@2.4.2)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.0)(typescript@5.9.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(astro@7.5.0(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.9.3))
+      '@emquix/quixforms-engine':
+        specifier: file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz
+        version: file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz
       astro:
         specifier: ^7.5.0
         version: 7.5.0(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -705,6 +715,23 @@ packages:
 
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
+
+  '@emquix/quixforms-astro@file:vendor/quixforms/astro':
+    resolution: {directory: vendor/quixforms/astro, type: directory}
+    peerDependencies:
+      '@astrojs/react': ^7.1.1
+      astro: ^7.4.2
+      react: ^19.2.0
+
+  '@emquix/quixforms-core-plugin@file:vendor/quixforms/emquix-quixforms-core-plugin-0.1.5.tgz':
+    resolution: {integrity: sha512-i+chXrkfOf001U1VXhFueIRl8bH4EHAlL1qdzVCGA2KZTZt1/tKp5uGsRndfqxT0JGptx6D5Uuoy9FUqdw3c0A==, tarball: file:vendor/quixforms/emquix-quixforms-core-plugin-0.1.5.tgz}
+    version: 0.1.5
+    peerDependencies:
+      emdash: '>=1.3.1 <1.4.0 || >=1.5.0 <1.8.0'
+
+  '@emquix/quixforms-engine@file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz':
+    resolution: {integrity: sha512-xGGjFCI0Awz/E7Gih7Ue0LvM1T/n9bbox/puBt+uz3fqtRI8EkguA+57C263omIqbczGyxCa1ufpdg8tILxp4Q==, tarball: file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz}
+    version: 0.1.0
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -5002,6 +5029,21 @@ snapshots:
   '@emnapi/wasi-threads@2.2.0':
     dependencies:
       tslib: 2.8.1
+
+  '@emquix/quixforms-astro@file:vendor/quixforms/astro(@astrojs/react@7.1.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vite@8.4.2(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(astro@7.5.0(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(react@19.2.8)':
+    dependencies:
+      '@astrojs/react': 7.1.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vite@8.4.2(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@emquix/quixforms-engine': file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz
+      astro: 7.5.0(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      react: 19.2.8
+
+  '@emquix/quixforms-core-plugin@file:vendor/quixforms/emquix-quixforms-core-plugin-0.1.5.tgz(emdash@1.7.1(@astrojs/react@7.1.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vite@8.4.2(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@atcute/cbor@2.3.7(@atcute/cid@2.4.2))(@atcute/cid@2.4.2)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.0)(typescript@5.9.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(astro@7.5.0(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.9.3))':
+    dependencies:
+      emdash: 1.7.1(@astrojs/react@7.1.10(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(vite@8.4.2(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(@atcute/cbor@2.3.7(@atcute/cid@2.4.2))(@atcute/cid@2.4.2)(@atcute/identity@2.0.2(@atcute/lexicons@2.1.0)(typescript@5.9.3))(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@tiptap/extensions@3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0))(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(astro@7.5.0(@types/node@26.5.1)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(date-fns@4.4.0)(echarts@6.1.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.44.3)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(typescript@5.9.3)
+
+  '@emquix/quixforms-engine@file:vendor/quixforms/emquix-quixforms-engine-0.1.0.tgz':
+    dependencies:
+      zod: 4.6.6
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true

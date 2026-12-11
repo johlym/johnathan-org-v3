@@ -8,6 +8,7 @@ import { sqlite } from 'emdash/db'
 import { d1, r2, sandbox } from '@emdash-cms/cloudflare'
 import { bentoEmail } from './src/plugins/bento-email.ts'
 import { homepagePlugin } from './src/plugins/homepage.ts'
+import quixForms from '@emquix/quixforms-core-plugin'
 import { workersCache } from './src/cache/workers-cache.ts'
 
 // Every Astro command here runs under @astrojs/cloudflare, which executes dev,
@@ -105,6 +106,9 @@ export default defineConfig({
         bentoEmail({ from: 'johnathan@johnathan.org' }),
         homepagePlugin(),
       ],
+      // @emquix.com/quixforms 0.1.5. The registry package is not on npm, so the
+      // site vendors the matching core plugin and Astro renderer from tag v0.1.5.
+      sandboxed: [quixForms],
     }),
   ],
   // Route caching and route rules stabilized in Astro 7.

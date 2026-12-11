@@ -250,6 +250,65 @@
   }
 }
 
+/* QuixForms ships its own blue theme. Restyle the About form to match this site. */
+.about-contact .quixforms {
+  --qf-accent: var(--color-lime-400);
+  --qf-radius: 0;
+  max-width: none;
+  color: var(--color-zinc-100);
+}
+
+.about-contact .quixforms > h2 {
+  display: none;
+}
+
+.about-contact .quixforms label {
+  color: var(--color-zinc-200);
+  font-weight: 500;
+}
+
+.about-contact .quixforms input:not([type="checkbox"]):not([type="radio"]),
+.about-contact .quixforms textarea,
+.about-contact .quixforms select {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-zinc-500);
+  border-radius: 0;
+  background: var(--color-zinc-950);
+  color: var(--color-zinc-100);
+}
+
+.about-contact .quixforms textarea {
+  min-height: 8rem;
+}
+
+.about-contact .quixforms small {
+  color: var(--color-zinc-300);
+}
+
+.about-contact .quixforms button {
+  min-height: 2.75rem;
+  border-radius: 0;
+  background: var(--color-lime-400);
+  color: var(--color-zinc-950);
+  font: inherit;
+  font-weight: 600;
+}
+
+.about-contact .quixforms button:disabled {
+  opacity: 1;
+  background: var(--color-zinc-700);
+  color: var(--color-zinc-100);
+}
+
+.about-contact .quixforms :focus-visible {
+  outline: 2px solid var(--color-lime-400);
+  outline-offset: 2px;
+}
+
+.about-contact .quixforms [aria-invalid="true"] {
+  outline: 2px solid var(--color-red-400);
+}
+
 .skip-link {
   position: absolute;
   width: 1px;

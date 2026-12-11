@@ -1,0 +1,7 @@
+---
+import { QuixForm } from './index';
+import './style.css';
+interface Props { id: string; siteKey?: string; pluginId?: string }
+const { id, siteKey, pluginId } = Astro.props;
+---
+<QuixForm id={id} siteKey={siteKey} pluginId={pluginId} client:load />

@@ -1,0 +1,17 @@
+---
+import { idSchema } from "@emquix/quixforms-engine";
+import Form from "./Form.astro";
+
+declare const __QUIXFORMS_PAGE_PLUGIN_ID__: string;
+const id = idSchema.safeParse(Astro.params.id);
+if (!id.success) return new Response("Form not found", { status: 404 });
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Form</title>
+  </head>
+  <body><main><Form id={id.data} pluginId={__QUIXFORMS_PAGE_PLUGIN_ID__} /></main></body>
+</html>
