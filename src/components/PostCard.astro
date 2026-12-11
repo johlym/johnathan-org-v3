@@ -22,14 +22,14 @@ const href = `/blog/${post.slug}`
 {variant === 'featured' ? (
   <a
     href={href}
-    class="flex flex-col justify-between p-8 bg-zinc-900/40 border border-zinc-900 hover:border-lime-400/30 transition-all duration-300 group rounded-lg no-underline h-full min-h-[280px]"
+    class="corner-ticks flex flex-col justify-between p-8 bg-zinc-900/40 border border-zinc-800 hover:border-lime-400/30 transition-colors group no-underline h-full min-h-[280px]"
   >
     <div>
-      <div class="flex items-center gap-4 text-xs font-mono text-zinc-500 mb-6">
+      <div class="flex items-center gap-4 text-xs font-mono text-zinc-400 mb-6">
         <time datetime={post.date.toISOString()}>{dateStr}</time>
         {post.category && (
           <>
-            <span class="w-1 h-1 rounded-full bg-zinc-700" aria-hidden="true"></span>
+            <span class="size-1 bg-zinc-500" aria-hidden="true"></span>
             <span class="text-lime-400">{post.category}</span>
           </>
         )}
@@ -48,7 +48,7 @@ const href = `/blog/${post.slug}`
         Read complete note →
       </span>
       {post.readingMinutes != null && (
-        <span class="text-xs text-zinc-600 font-mono">{post.readingMinutes} min read</span>
+        <span class="text-xs text-zinc-400 font-mono">{post.readingMinutes} min read</span>
       )}
     </div>
   </a>
@@ -57,13 +57,13 @@ const href = `/blog/${post.slug}`
     href={href}
     class:list={[
       'group p-6 bg-zinc-900/20 border border-zinc-900 hover:border-zinc-800 transition-all duration-300 flex flex-col justify-between no-underline h-full',
-      variant === 'related' ? 'rounded-lg min-h-[200px]' : 'min-h-[220px]',
+      variant === 'related' ? 'min-h-[200px]' : 'min-h-[220px]',
     ]}
   >
     <div>
       <time
         datetime={post.date.toISOString()}
-        class="font-mono text-xs text-zinc-600 block mb-4"
+        class="font-mono text-xs text-zinc-400 block mb-4"
       >
         {dateStr}
       </time>
@@ -71,7 +71,7 @@ const href = `/blog/${post.slug}`
         {post.title}
       </h3>
       {post.excerpt && (
-        <p class="text-zinc-500 text-xs line-clamp-3">
+        <p class="text-zinc-400 text-xs line-clamp-3">
           {post.excerpt}
         </p>
       )}

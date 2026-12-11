@@ -35,7 +35,7 @@ const numbers = pageNumbers(page, totalPages)
 
 {totalPages > 1 && (
   <div class="mt-16 flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-zinc-900">
-    <p class="font-mono text-xs text-zinc-600">
+    <p class="font-mono text-xs text-zinc-400">
       Page {page} of {totalPages}
     </p>
     <nav class="flex items-center gap-2" aria-label="Pagination">
@@ -59,7 +59,7 @@ const numbers = pageNumbers(page, totalPages)
 
       {numbers.map((n) =>
         n === 'ellipsis' ? (
-          <span class="text-zinc-600 px-2">…</span>
+          <span class="text-zinc-400 px-2">…</span>
         ) : n === page ? (
           <span class="w-10 h-10 flex items-center justify-center bg-lime-400 text-black font-mono text-sm font-bold" aria-current="page">
             {n}

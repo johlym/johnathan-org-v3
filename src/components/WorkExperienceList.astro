@@ -45,10 +45,10 @@ try {
   <div class="space-y-4 my-8">
     <h2>Work Experience</h2>
     {experiences.map((exp) => (
-      <div class="p-6 bg-zinc-900/40 border border-zinc-900 hover:border-lime-400/30 transition-all rounded-lg">
+      <div class="p-6 bg-zinc-900/40 border border-zinc-800 hover:border-lime-400/30 transition-colors">
         <div class="font-heading font-bold text-white">{exp.title}</div>
         <div class="text-sm text-zinc-400 mt-1">{exp.where}</div>
-        <div class="text-xs text-zinc-500 font-mono mt-2">
+        <div class="text-xs text-zinc-400 font-mono mt-2">
           {formatDate(exp.from)} – {exp.current ? 'Present' : exp.to ? formatDate(exp.to) : ''}
         </div>
         {exp.details && (
